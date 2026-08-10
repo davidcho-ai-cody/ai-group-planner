@@ -6,6 +6,7 @@ from sqlalchemy import pool
 from alembic import context
 from app.db.database import Base
 from app.models.trip import Trip
+from app.models.schedule import Schedule
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.

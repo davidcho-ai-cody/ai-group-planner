@@ -35,4 +35,17 @@ class TripService:
     ):
         return db.query(Trip).order_by(Trip.id).all()
 
+    def get_trip(
+        self,
+        db: Session,
+        trip_id: int
+    ):
+        trip = (
+            db.query(Trip)
+            .filter(Trip.id == trip_id)
+            .first()
+        )
+
+        return trip
+
 trip_service = TripService()
