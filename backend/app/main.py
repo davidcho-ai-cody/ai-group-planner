@@ -1,4 +1,8 @@
 from fastapi import FastAPI
+from app.db.database import Base
+from app.db.database import engine
+
+Base.metadata.create_all(bind=engine)
 
 from app.api.trip import router as trip_router
 

@@ -12,3 +12,11 @@ class TripCreate(BaseModel):
 class TripResponse(BaseModel):
     trip_id: int
     message: str
+
+class TripRead(BaseModel):
+    id: int
+    title: str
+    description: str
+    start_date: date
+    end_date: date
+    owner: str

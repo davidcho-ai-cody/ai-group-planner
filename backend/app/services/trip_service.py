@@ -1,13 +1,31 @@
+from sqlalchemy.orm import Session
+
+from app.models.trip import Trip
 from app.schemas.trip import TripCreate, TripResponse
 
 
 class TripService:
 
-    def create_trip(self, request: TripCreate) -> TripResponse:
+    def create_trip(
+        self,
+        db: Session,
+        request: TripCreate
+    ) -> TripResponse:
 
-        # 지금은 DB가 없으므로 Mock 데이터 반환
+        trip = Trip(
+            title=request.title,
+            description=request.description,
+            start_date=request.start_date,
+            end_date=request.end_date,
+            owner="David"
+        )
+
+        db.add(trip)
+        db.commit()
+        db.refresh(trip)
+
         return TripResponse(
-            trip_id=1,
+            trip_id=trip.id,
             message="Trip created successfully."
         )
 
