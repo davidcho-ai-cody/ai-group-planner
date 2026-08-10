@@ -1,6 +1,6 @@
 from pydantic import BaseModel
 from datetime import date
-
+from pydantic import ConfigDict
 
 class TripCreate(BaseModel):
     title: str
@@ -20,3 +20,5 @@ class TripRead(BaseModel):
     start_date: date
     end_date: date
     owner: str
+
+    model_config = ConfigDict(from_attributes=True)

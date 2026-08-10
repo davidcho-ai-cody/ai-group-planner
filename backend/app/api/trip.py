@@ -7,6 +7,8 @@ from fastapi import Depends
 from sqlalchemy.orm import Session
 from app.db.database import get_db
 
+from app.schemas.trip import TripRead
+
 router = APIRouter(
     prefix="/trips",
     tags=["Trips"]
@@ -23,3 +25,9 @@ def create_trip(
 ):
 
     return trip_service.create_trip(db, request)
+
+@router.get("", response_model=list[TripRead])
+def get_trips(
+    db: Session = Depends(get_db)
+):
+    return trip_service.get_trips(db)

@@ -29,5 +29,10 @@ class TripService:
             message="Trip created successfully."
         )
 
+    def get_trips(
+        self,
+        db: Session
+    ):
+        return db.query(Trip).order_by(Trip.id).all()
 
 trip_service = TripService()
