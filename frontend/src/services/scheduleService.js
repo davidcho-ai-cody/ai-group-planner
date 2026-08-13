@@ -44,3 +44,29 @@ export async function createSchedule(schedule) {
     return response.json();
 
 }
+
+export async function deleteSchedule(
+    scheduleId
+) {
+
+    const response = await fetch(
+
+        `${BASE_URL}/schedules/${scheduleId}`,
+
+        {
+
+            method: "DELETE"
+
+        }
+
+    );
+
+    if (!response.ok) {
+
+        throw new Error(
+            "Delete failed."
+        );
+
+    }
+
+}

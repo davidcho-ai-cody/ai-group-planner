@@ -1,6 +1,10 @@
 from typing import List
 
-from fastapi import APIRouter, Depends
+from fastapi import (
+    APIRouter,
+    Depends,
+    HTTPException
+)
 from sqlalchemy.orm import Session
 
 from app.db.database import get_db
@@ -42,3 +46,39 @@ def get_schedules(
         db,
         trip_id
     )
+
+
+@router.delete(
+    "/{schedule_id}"
+)
+def delete_schedule(
+
+    schedule_id: int,
+
+    db: Session = Depends(get_db)
+
+):
+
+    result = schedule_service.delete_schedule(
+
+        db,
+
+        schedule_id
+
+    )
+
+    if not result:
+
+        raise HTTPException(
+
+            status_code=404,
+
+            detail="Schedule not found."
+
+        )
+
+    return {
+
+        "message": "deleted"
+
+    }

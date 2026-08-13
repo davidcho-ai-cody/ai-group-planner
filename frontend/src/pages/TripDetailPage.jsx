@@ -7,7 +7,9 @@ import {
 
     getSchedules,
 
-    createSchedule
+    createSchedule,
+
+    deleteSchedule
 
 } from "../services/scheduleService";
 
@@ -18,6 +20,7 @@ import Expense from "../components/Expense";
 import AiHistory from "../components/AiHistory";
 import ScheduleDialog from "../components/ScheduleDialog";
 import ScheduleToolbar from "../components/ScheduleToolbar";
+import ConfirmDialog from "../components/ConfirmDialog";
 
 import {
     Card,
@@ -36,6 +39,7 @@ function TripDetailPage() {
     const [openDialog, setOpenDialog] = useState(false);
     const [selectedDay, setSelectedDay] = useState(1);
     const [selectedSchedule, setSelectedSchedule] = useState(null);
+    const [confirmOpen, setConfirmOpen] = useState(false);
 
     useEffect(() => {
 
@@ -140,7 +144,7 @@ function TripDetailPage() {
 
                             onDelete={() => {
 
-                                console.log("Delete");
+                                setConfirmOpen(true);
 
                             }}
 
@@ -251,6 +255,53 @@ function TripDetailPage() {
                         console.error(err);
 
                         alert("저장 실패");
+
+                    }
+
+                }}
+
+            />
+
+            <ConfirmDialog
+
+                open={confirmOpen}
+
+                title="일정을 삭제하시겠습니까?"
+
+                description={
+                    selectedSchedule
+                        ? `"${selectedSchedule.title}" 일정이 삭제됩니다.`
+                        : ""
+                }
+
+                onCancel={() => {
+
+                    setConfirmOpen(false);
+
+                }}
+
+                onConfirm={async () => {
+
+                    try {
+
+                        await deleteSchedule(
+                            selectedSchedule.id
+                        );
+
+                        const data =
+                            await getSchedules(id);
+
+                        setSchedules(data);
+
+                        setSelectedSchedule(null);
+
+                        setConfirmOpen(false);
+
+                    }
+
+                    catch (error) {
+
+                        console.error(error);
 
                     }
 

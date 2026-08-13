@@ -51,5 +51,27 @@ class ScheduleService:
             .all()
         )
 
+    def delete_schedule(
+        self,
+        db: Session,
+        schedule_id: int
+    ):
+
+        schedule = (
+            db.query(Schedule)
+            .filter(
+                Schedule.id == schedule_id
+            )
+            .first()
+        )
+
+        if not schedule:
+            return False
+
+        db.delete(schedule)
+        db.commit()
+
+        return True
+
 
 schedule_service = ScheduleService()
