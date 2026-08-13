@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 Base.metadata.create_all(bind=engine)
 
 from app.api.trip import router as trip_router
+from app.api.schedule import router as schedule_router
 
 app = FastAPI()
 
@@ -21,7 +22,7 @@ app.add_middleware(
 )
 
 app.include_router(trip_router)
-
+app.include_router(schedule_router)
 
 @app.get("/")
 def root():

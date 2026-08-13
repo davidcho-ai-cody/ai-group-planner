@@ -1,3 +1,5 @@
+import { Button } from "@/components/ui/button";
+
 function TabMenu({
     activeTab,
     onTabChange
@@ -5,114 +7,52 @@ function TabMenu({
 
     return (
 
-        <div
-            style={{
-                display: "flex",
-                gap: "10px",
-                marginTop: "20px",
-                marginBottom: "20px"
-            }}
-        >
+        <div className="flex gap-3 my-5">
 
-            <button
+            <Button
+                variant={
+                    activeTab === "schedule"
+                        ? "default"
+                        : "outline"
+                }
                 onClick={() => onTabChange("schedule")}
-                style={{
-                    backgroundColor:
-                        activeTab === "schedule"
-                            ? "#4f46e5"
-                            : "#e5e7eb",
-
-                    color:
-                        activeTab === "schedule"
-                            ? "white"
-                            : "black",
-
-                    border: "none",
-
-                    padding: "10px 16px",
-
-                    borderRadius: "8px",
-
-                    cursor: "pointer"
-                }}
             >
                 📅 일정
-            </button>
+            </Button>
 
-            <button
+            <Button
+                variant={
+                    activeTab === "packing"
+                        ? "default"
+                        : "outline"
+                }
                 onClick={() => onTabChange("packing")}
-                style={{
-                    backgroundColor:
-                        activeTab === "packing"
-                            ? "#4f46e5"
-                            : "#e5e7eb",
-
-                    color:
-                        activeTab === "packing"
-                            ? "white"
-                            : "black",
-
-                    border: "none",
-
-                    padding: "10px 16px",
-
-                    borderRadius: "8px",
-
-                    cursor: "pointer"
-                }}
             >
                 🎒 준비물
-            </button>
+            </Button>
 
-            <button
+            <Button
+                variant={
+                    activeTab === "expense"
+                        ? "default"
+                        : "outline"
+                }
                 onClick={() => onTabChange("expense")}
-                style={{
-                    backgroundColor:
-                        activeTab === "expense"
-                            ? "#4f46e5"
-                            : "#e5e7eb",
-
-                    color:
-                        activeTab === "expense"
-                            ? "white"
-                            : "black",
-
-                    border: "none",
-
-                    padding: "10px 16px",
-
-                    borderRadius: "8px",
-
-                    cursor: "pointer"
-                }}
             >
                 💰 예산
-            </button>
+            </Button>
 
-            <button
+            <Button
+                variant={
+                    activeTab === "history"
+                        ? "default"
+                        : "outline"
+                }
                 onClick={() => onTabChange("history")}
-                style={{
-                    backgroundColor:
-                        activeTab === "history"
-                            ? "#4f46e5"
-                            : "#e5e7eb",
-
-                    color:
-                        activeTab === "history"
-                            ? "white"
-                            : "black",
-
-                    border: "none",
-
-                    padding: "10px 16px",
-
-                    borderRadius: "8px",
-
-                    cursor: "pointer"
-                }}
+                
             >
                 🤖 AI 이력
-            </button>
+            </Button>
 
         </div>
 

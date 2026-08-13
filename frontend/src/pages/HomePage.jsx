@@ -32,7 +32,9 @@ function HomePage() {
 
         <div>
 
-            <h1>AI Group Planner</h1>
+            <h1 className="text-4xl font-bold text-blue-600">
+                AI Group Planner
+            </h1>
 
             <button>
 

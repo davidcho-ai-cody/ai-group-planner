@@ -1,30 +1,45 @@
 import { useEffect, useState } from "react";
-
 import { useParams, Link } from "react-router-dom";
-import { getTrip } from "../services/tripService";
-import TabMenu from "../components/TabMenu";
 
+import { getTrip } from "../services/tripService";
+import { getSchedules } from "../services/scheduleService";
+
+import TabMenu from "../components/TabMenu";
 import Timeline from "../components/Timeline";
 import Packing from "../components/Packing";
 import Expense from "../components/Expense";
 import AiHistory from "../components/AiHistory";
+import ScheduleDialog from "../components/ScheduleDialog";
+
+import {
+    Card,
+    CardContent,
+    CardHeader,
+    CardTitle
+} from "@/components/ui/card";
 
 function TripDetailPage() {
 
     const { id } = useParams();
 
     const [trip, setTrip] = useState(null);
+    const [schedules, setSchedules] = useState([]);
     const [activeTab, setActiveTab] = useState("schedule");
+    const [openDialog, setOpenDialog] = useState(false);
 
     useEffect(() => {
 
-        async function loadTrip() {
+        async function fetchData() {
 
             try {
 
-                const data = await getTrip(id);
+                const [tripData, scheduleData] = await Promise.all([
+                    getTrip(id),
+                    getSchedules(id)
+                ]);
 
-                setTrip(data);
+                setTrip(tripData);
+                setSchedules(scheduleData);
 
             } catch (error) {
 
@@ -34,7 +49,7 @@ function TripDetailPage() {
 
         }
 
-        loadTrip();
+        fetchData();
 
     }, [id]);
 
@@ -46,60 +61,122 @@ function TripDetailPage() {
 
     return (
 
-        <div>
+        <div className="max-w-5xl mx-auto p-6">
 
-            <h1>{trip.title}</h1>
+            {/* 여행 정보 */}
 
-            <p>{trip.description}</p>
+            <Card className="mb-8 shadow-md">
 
-            <p>
-                {trip.start_date} ~ {trip.end_date}
-            </p>
+                <CardHeader>
 
-            <hr />
+                    <CardTitle className="text-3xl font-bold">
+
+                        ✈ {trip.title}
+
+                    </CardTitle>
+
+                </CardHeader>
+
+                <CardContent>
+
+                    <div className="text-muted-foreground space-y-1">
+
+                        <p>
+                            📅 {trip.start_date} ~ {trip.end_date}
+                        </p>
+
+                        <p>
+                            🤖 AI Planner와 함께 여행을 계획해보세요.
+                        </p>
+
+                    </div>
+
+                </CardContent>
+
+            </Card>
+
+            {/* 탭 */}
 
             <TabMenu
                 activeTab={activeTab}
                 onTabChange={setActiveTab}
             />
 
-            {activeTab === "schedule" && <Timeline />}
+            {/* 탭 내용 */}
 
-            {activeTab === "packing" && <Packing />}
+            <div className="mt-6">
 
-            {activeTab === "expense" && <Expense />}
+                {activeTab === "schedule" && (
 
-            {activeTab === "history" && <AiHistory />}
+                    <Timeline
 
-            <hr />
+                        schedules={schedules}
 
-            <h2>📅 일정</h2>
+                        onAddSchedule={() => setOpenDialog(true)}
 
-            <p>아직 등록된 일정이 없습니다.</p>
+                    />
 
-            <hr />
+                )}
 
-            <h2>🎒 준비물</h2>
+                {activeTab === "packing" && (
 
-            <p>아직 등록된 준비물이 없습니다.</p>
+                    <Packing />
 
-            <hr />
+                )}
 
-            <h2>💰 예산</h2>
+                {activeTab === "expense" && (
 
-            <p>아직 등록된 예산이 없습니다.</p>
+                    <Expense />
 
-            <hr />
+                )}
 
-            <h2>🤖 AI Planner</h2>
+                {activeTab === "history" && (
 
-            <p>AI 기능은 다음 Sprint에서 구현 예정입니다.</p>
+                    <AiHistory />
 
-            <br />
+                )}
 
-            <Link to="/">
-                ← 여행 목록으로
-            </Link>
+            </div>
+
+            {/* 뒤로가기 */}
+
+            <div className="mt-10">
+
+                <Link
+
+                    to="/"
+
+                    className="
+                        text-blue-600
+                        hover:text-blue-800
+                        hover:underline
+                    "
+
+                >
+
+                    ← 여행 목록으로
+
+                </Link>
+
+            </div>
+
+            {/* 일정 추가 팝업 */}
+
+            <ScheduleDialog
+
+                open={openDialog}
+
+                onClose={() => setOpenDialog(false)}
+
+                onSave={(form) => {
+
+                    console.log("저장 예정", form);
+
+                    setOpenDialog(false);
+
+                }}
+
+            />
 
         </div>
 
