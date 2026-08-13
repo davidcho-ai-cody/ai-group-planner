@@ -17,6 +17,7 @@ import Packing from "../components/Packing";
 import Expense from "../components/Expense";
 import AiHistory from "../components/AiHistory";
 import ScheduleDialog from "../components/ScheduleDialog";
+import ScheduleToolbar from "../components/ScheduleToolbar";
 
 import {
     Card,
@@ -117,41 +118,67 @@ function TripDetailPage() {
 
                 {activeTab === "schedule" && (
 
-                    <Timeline
+                    <>
 
-                        schedules={schedules}
-                        selectedSchedule={selectedSchedule}
-                        onSelectSchedule={setSelectedSchedule}
+                        <ScheduleToolbar
 
-                        onAddSchedule={(day)=>{
+                            selectedSchedule={selectedSchedule}
 
-                            setSelectedDay(Number(day));
+                            onAdd={() => {
 
-                            setOpenDialog(true);
+                                setSelectedDay(1);
 
-                        }}
+                                setOpenDialog(true);
 
-                    />
+                            }}
+
+                            onEdit={() => {
+
+                                console.log("Edit");
+
+                            }}
+
+                            onDelete={() => {
+
+                                console.log("Delete");
+
+                            }}
+
+                            onAi={() => {
+
+                                console.log("AI");
+
+                            }}
+
+                        />
+
+                        <Timeline
+
+                            schedules={schedules}
+
+                            selectedSchedule={selectedSchedule}
+
+                            onSelectSchedule={setSelectedSchedule}
+
+                            onAddSchedule={(day) => {
+
+                                setSelectedDay(Number(day));
+
+                                setOpenDialog(true);
+
+                            }}
+
+                        />
+
+                    </>
 
                 )}
 
-                {activeTab === "packing" && (
+                {activeTab === "packing" && <Packing />}
 
-                    <Packing />
+                {activeTab === "expense" && <Expense />}
 
-                )}
-
-                {activeTab === "expense" && (
-
-                    <Expense />
-
-                )}
-
-                {activeTab === "history" && (
-
-                    <AiHistory />
-
-                )}
+                {activeTab === "history" && <AiHistory />}
 
             </div>
 
