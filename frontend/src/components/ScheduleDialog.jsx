@@ -45,7 +45,7 @@ function ScheduleDialog({
 
                     <h2 className="text-xl font-bold">
 
-                        ✈ 일정 추가
+                        ✈ DAY {day} 일정 추가
 
                     </h2>
 

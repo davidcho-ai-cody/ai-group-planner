@@ -2,7 +2,14 @@ import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 
 import { getTrip } from "../services/tripService";
-import { getSchedules } from "../services/scheduleService";
+
+import {
+
+    getSchedules,
+
+    createSchedule
+
+} from "../services/scheduleService";
 
 import TabMenu from "../components/TabMenu";
 import Timeline from "../components/Timeline";
@@ -115,7 +122,7 @@ function TripDetailPage() {
 
                         onAddSchedule={(day)=>{
 
-                            setSelectedDay(day);
+                            setSelectedDay(Number(day));
 
                             setOpenDialog(true);
 
@@ -171,17 +178,51 @@ function TripDetailPage() {
 
             <ScheduleDialog
 
-                open={openDialog}
-
                 day={selectedDay}
+
+                open={openDialog}
 
                 onClose={() => setOpenDialog(false)}
 
-                onSave={(form) => {
+                onSave={async (form) => {
 
-                    console.log("저장 예정", form);
+                    try {
 
-                    setOpenDialog(false);
+                        const daySchedules = schedules.filter(
+
+                            s => s.day_no === selectedDay
+
+                        );
+
+                        const newSchedule = {
+
+                            ...form,
+
+                            trip_id: Number(id),
+
+                            day_no: selectedDay,
+
+                            sort_order: daySchedules.length + 1
+
+                        };
+
+                        await createSchedule(newSchedule);
+
+                        const updated = await getSchedules(id);
+
+                        setSchedules(updated);
+
+                        setOpenDialog(false);
+
+                    }
+
+                    catch(err){
+
+                        console.error(err);
+
+                        alert("저장 실패");
+
+                    }
 
                 }}
 

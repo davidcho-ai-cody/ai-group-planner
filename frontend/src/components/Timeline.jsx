@@ -30,7 +30,7 @@ function Timeline({
 
                     <button
 
-                        onClick={onAddSchedule}
+                        onClick={() => onAddSchedule(1)}
 
                         className="
                             bg-blue-600
@@ -124,7 +124,35 @@ function Timeline({
                     <div>
 
                         {items
-                            .sort((a, b) => a.sort_order - b.sort_order)
+                            .sort((a, b) => {
+
+                                // 둘 다 시간이 있는 경우
+                                if (a.start_time && b.start_time) {
+
+                                    return (
+                                        new Date(a.start_time) -
+                                        new Date(b.start_time)
+                                    );
+
+                                }
+
+                                // 시간이 없는 일정은 뒤로
+                                if (!a.start_time && b.start_time) {
+
+                                    return 1;
+
+                                }
+
+                                if (a.start_time && !b.start_time) {
+
+                                    return -1;
+
+                                }
+
+                                // 둘 다 시간이 없으면 입력순
+                                return a.sort_order - b.sort_order;
+
+                            })
                             .map((schedule, index) => (
 
                                 <TimelineItem
