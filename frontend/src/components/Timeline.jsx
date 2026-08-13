@@ -3,6 +3,11 @@ import TimelineItem from "./TimelineItem";
 
 function Timeline({
     schedules,
+
+    selectedSchedule,
+
+    onSelectSchedule,
+
     onAddSchedule
 }) {
 
@@ -162,6 +167,10 @@ function Timeline({
                                     schedule={schedule}
 
                                     isLast={index === items.length - 1}
+
+                                    selected={selectedSchedule?.id === schedule.id}
+
+                                    onClick={() => onSelectSchedule(schedule)}
 
                                 />
 

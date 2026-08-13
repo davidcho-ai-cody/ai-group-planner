@@ -34,6 +34,7 @@ function TripDetailPage() {
     const [activeTab, setActiveTab] = useState("schedule");
     const [openDialog, setOpenDialog] = useState(false);
     const [selectedDay, setSelectedDay] = useState(1);
+    const [selectedSchedule, setSelectedSchedule] = useState(null);
 
     useEffect(() => {
 
@@ -119,6 +120,8 @@ function TripDetailPage() {
                     <Timeline
 
                         schedules={schedules}
+                        selectedSchedule={selectedSchedule}
+                        onSelectSchedule={setSelectedSchedule}
 
                         onAddSchedule={(day)=>{
 

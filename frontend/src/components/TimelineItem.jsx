@@ -27,7 +27,17 @@ const categoryInfo = {
     }
 };
 
-function TimelineItem({ schedule, isLast }) {
+function TimelineItem({
+
+    schedule,
+
+    isLast,
+
+    selected,
+
+    onClick
+
+}) {
 
     const info =
         categoryInfo[schedule.category] || {
@@ -37,7 +47,20 @@ function TimelineItem({ schedule, isLast }) {
 
     return (
 
-        <div className="flex gap-5">
+        <div
+            onClick={onClick}
+            className={`
+                relative
+                flex
+                gap-6
+                cursor-pointer
+                rounded-xl
+                transition-all
+                ${selected
+                    ? "ring-2 ring-blue-500 bg-blue-50"
+                    : "hover:bg-slate-50"}
+            `}
+        >
 
             {/* 시간 */}
 
