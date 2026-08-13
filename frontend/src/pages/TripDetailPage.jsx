@@ -26,6 +26,7 @@ function TripDetailPage() {
     const [schedules, setSchedules] = useState([]);
     const [activeTab, setActiveTab] = useState("schedule");
     const [openDialog, setOpenDialog] = useState(false);
+    const [selectedDay, setSelectedDay] = useState(1);
 
     useEffect(() => {
 
@@ -112,7 +113,13 @@ function TripDetailPage() {
 
                         schedules={schedules}
 
-                        onAddSchedule={() => setOpenDialog(true)}
+                        onAddSchedule={(day)=>{
+
+                            setSelectedDay(day);
+
+                            setOpenDialog(true);
+
+                        }}
 
                     />
 
@@ -165,6 +172,8 @@ function TripDetailPage() {
             <ScheduleDialog
 
                 open={openDialog}
+
+                day={selectedDay}
 
                 onClose={() => setOpenDialog(false)}
 

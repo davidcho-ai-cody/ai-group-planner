@@ -1,6 +1,7 @@
 import ScheduleForm from "./ScheduleForm";
 
 function ScheduleDialog({
+    day,
     open,
     onClose,
     onSave
