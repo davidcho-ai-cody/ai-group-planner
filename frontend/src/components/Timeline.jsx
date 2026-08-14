@@ -1,69 +1,20 @@
-import { Badge } from "@/components/ui/badge";
-import TimelineItem from "./TimelineItem";
+import TimelineDay from "./TimelineDay";
+
+import {
+
+    calculateTripDays,
+
+    getTripDate
+
+} from "@/utils/dateUtils";
 
 function Timeline({
+    trip,
     schedules,
-
     selectedSchedule,
-
     onSelectSchedule,
-
     onAddSchedule
 }) {
-
-    if (!schedules || schedules.length === 0) {
-        return (
-            <div>
-
-                <div className="flex justify-between items-center mb-6">
-
-                    <div className="flex items-center gap-3">
-
-                        <h2 className="text-2xl font-bold">
-
-                            DAY 1
-
-                        </h2>
-
-                        <Badge variant="secondary">
-
-                            0개 일정
-
-                        </Badge>
-
-                    </div>
-
-                    <button
-
-                        onClick={() => onAddSchedule(1)}
-
-                        className="
-                            bg-blue-600
-                            hover:bg-blue-700
-                            text-white
-                            px-4
-                            py-2
-                            rounded-lg
-                        "
-
-                    >
-
-                        + 일정 추가
-
-                    </button>
-
-                </div>
-
-                <p className="text-muted-foreground">
-
-                    등록된 일정이 없습니다.
-
-                </p>
-
-            </div>
-
-        );
-    }
 
     const grouped = schedules.reduce((acc, schedule) => {
 
@@ -79,108 +30,87 @@ function Timeline({
 
     }, {});
 
+    const startDate = new Date(trip.start_date);
+
+    const totalDays = calculateTripDays(
+
+        trip.start_date,
+
+        trip.end_date
+
+    );
+
     return (
 
         <div className="space-y-12">
 
-            {Object.entries(grouped).map(([day, items]) => (
+            {Array.from({ length: totalDays }, (_, index) => {
 
-                <div key={day}>
+                const day = index + 1;
 
-                    <div className="flex justify-between items-center mb-6">
+                const formattedDate = getTripDate(
 
-                        <div className="flex items-center gap-3">
+                    trip.start_date,
 
-                            <h2 className="text-2xl font-bold">
+                    index
 
-                                DAY {day}
+                );
 
-                            </h2>
+                const items = [...(grouped[day] || [])]
 
-                            <Badge variant="secondary">
+                    .sort((a, b) => {
 
-                                {items.length}개 일정
+                        if (a.start_time && b.start_time) {
 
-                            </Badge>
+                            return (
 
-                        </div>
+                                new Date(a.start_time) -
 
-                        <button
+                                new Date(b.start_time)
 
-                            onClick={() => onAddSchedule(day)}
+                            );
 
-                            className="
-                                bg-blue-600
-                                hover:bg-blue-700
-                                text-white
-                                px-4
-                                py-2
-                                rounded-lg
-                            "
+                        }
 
-                        >
+                        if (!a.start_time && b.start_time) {
 
-                            + 일정 추가
+                            return 1;
 
-                        </button>
+                        }
 
-                    </div>
+                        if (a.start_time && !b.start_time) {
 
-                    <div>
+                            return -1;
 
-                        {items
-                            .sort((a, b) => {
+                        }
 
-                                // 둘 다 시간이 있는 경우
-                                if (a.start_time && b.start_time) {
+                        return a.sort_order - b.sort_order;
 
-                                    return (
-                                        new Date(a.start_time) -
-                                        new Date(b.start_time)
-                                    );
+                    });
 
-                                }
+                return (
 
-                                // 시간이 없는 일정은 뒤로
-                                if (!a.start_time && b.start_time) {
+                    <TimelineDay
 
-                                    return 1;
+                        key={day}
 
-                                }
+                        day={day}
 
-                                if (a.start_time && !b.start_time) {
+                        formattedDate={formattedDate}
 
-                                    return -1;
+                        items={items}
 
-                                }
+                        selectedSchedule={selectedSchedule}
 
-                                // 둘 다 시간이 없으면 입력순
-                                return a.sort_order - b.sort_order;
+                        onSelectSchedule={onSelectSchedule}
 
-                            })
-                            .map((schedule, index) => (
+                        onAddSchedule={onAddSchedule}
 
-                                <TimelineItem
+                    />
 
-                                    key={schedule.id}
+                );
 
-                                    schedule={schedule}
-
-                                    isLast={index === items.length - 1}
-
-                                    selected={selectedSchedule?.id === schedule.id}
-
-                                    onClick={() => onSelectSchedule(schedule)}
-
-                                />
-
-                            ))}
-
-                    </div>
-
-                </div>
-
-            ))}
+            })}
 
         </div>
 

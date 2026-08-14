@@ -82,3 +82,39 @@ def delete_schedule(
         "message": "deleted"
 
     }
+
+@router.put(
+    "/{schedule_id}",
+    response_model=ScheduleResponse
+)
+def update_schedule(
+
+    schedule_id: int,
+
+    request: ScheduleCreate,
+
+    db: Session = Depends(get_db)
+
+):
+
+    schedule = schedule_service.update_schedule(
+
+        db,
+
+        schedule_id,
+
+        request
+
+    )
+
+    if not schedule:
+
+        raise HTTPException(
+
+            status_code=404,
+
+            detail="Schedule not found."
+
+        )
+
+    return schedule

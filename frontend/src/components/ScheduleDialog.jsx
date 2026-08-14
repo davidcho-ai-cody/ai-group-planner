@@ -1,19 +1,19 @@
 import ScheduleForm from "./ScheduleForm";
 
 function ScheduleDialog({
+
     mode = "create",
 
     day,
 
-    schedule = null,
+    schedule,
 
     open,
 
     onClose,
 
-    onSave,
+    onSave
 
-    onDelete
 }) {
 
     if (!open) return null;
@@ -54,15 +54,7 @@ function ScheduleDialog({
 
                     <h2 className="text-xl font-bold">
 
-                        {
-
-                            mode === "create"
-
-                                ? `✈ DAY ${day} 일정 추가`
-
-                                : "📝 일정 수정"
-
-                        }
+                        {schedule ? "✏ 일정 수정" : "✈ 일정 추가"}
 
                     </h2>
 
@@ -79,6 +71,8 @@ function ScheduleDialog({
 
                 <ScheduleForm
 
+                    schedule={schedule}
+                    
                     onSave={onSave}
 
                     onCancel={onClose}

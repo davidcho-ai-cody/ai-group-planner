@@ -9,6 +9,8 @@ import {
 
     createSchedule,
 
+    updateSchedule,
+
     deleteSchedule
 
 } from "../services/scheduleService";
@@ -40,6 +42,7 @@ function TripDetailPage() {
     const [selectedDay, setSelectedDay] = useState(1);
     const [selectedSchedule, setSelectedSchedule] = useState(null);
     const [confirmOpen, setConfirmOpen] = useState(false);
+    const [dialogMode, setDialogMode] = useState("create");
 
     useEffect(() => {
 
@@ -130,6 +133,10 @@ function TripDetailPage() {
 
                             onAdd={() => {
 
+                                setDialogMode("create");
+
+                                setSelectedSchedule(null);
+
                                 setSelectedDay(1);
 
                                 setOpenDialog(true);
@@ -138,7 +145,11 @@ function TripDetailPage() {
 
                             onEdit={() => {
 
-                                console.log("Edit");
+                                if (!selectedSchedule) return;
+
+                                setDialogMode("edit");
+
+                                setOpenDialog(true);
 
                             }}
 
@@ -158,6 +169,8 @@ function TripDetailPage() {
 
                         <Timeline
 
+                            trip={trip}
+
                             schedules={schedules}
 
                             selectedSchedule={selectedSchedule}
@@ -165,6 +178,10 @@ function TripDetailPage() {
                             onSelectSchedule={setSelectedSchedule}
 
                             onAddSchedule={(day) => {
+
+                                setDialogMode("create");
+
+                                setSelectedSchedule(null);
 
                                 setSelectedDay(Number(day));
 
@@ -212,7 +229,11 @@ function TripDetailPage() {
 
             <ScheduleDialog
 
+                mode={dialogMode}
+
                 day={selectedDay}
+
+                schedule={selectedSchedule}
 
                 open={openDialog}
 
@@ -222,35 +243,63 @@ function TripDetailPage() {
 
                     try {
 
-                        const daySchedules = schedules.filter(
+                        if (dialogMode === "create") {
 
-                            s => s.day_no === selectedDay
+                            const daySchedules = schedules.filter(
 
-                        );
+                                s => s.day_no === selectedDay
 
-                        const newSchedule = {
+                            );
 
-                            ...form,
+                            const newSchedule = {
 
-                            trip_id: Number(id),
+                                ...form,
 
-                            day_no: selectedDay,
+                                trip_id: Number(id),
 
-                            sort_order: daySchedules.length + 1
+                                day_no: selectedDay,
 
-                        };
+                                sort_order: daySchedules.length + 1
 
-                        await createSchedule(newSchedule);
+                            };
+
+                            await createSchedule(newSchedule);
+
+                        } else {
+
+                            const updateForm = {
+
+                                ...form,
+
+                                trip_id: Number(id),
+
+                                day_no: selectedSchedule.day_no,
+
+                                sort_order: selectedSchedule.sort_order
+
+                            };
+
+                            await updateSchedule(
+
+                                selectedSchedule.id,
+
+                                updateForm
+
+                            );
+
+                        }
 
                         const updated = await getSchedules(id);
 
                         setSchedules(updated);
 
+                        setSelectedSchedule(null);
+
                         setOpenDialog(false);
 
                     }
 
-                    catch(err){
+                    catch (err) {
 
                         console.error(err);
 

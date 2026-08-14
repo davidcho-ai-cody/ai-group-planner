@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 function ScheduleForm({
+    schedule,
     onSave,
     onCancel
 }) {
@@ -22,6 +23,30 @@ function ScheduleForm({
         memo: ""
 
     });
+
+    useEffect(() => {
+
+        if (!schedule) return;
+
+        setForm({
+
+            start_time: schedule.start_time || "",
+
+            end_time: schedule.end_time || "",
+
+            title: schedule.title || "",
+
+            location: schedule.location || "",
+
+            category: schedule.category || "TRANSPORT",
+
+            content: schedule.content || "",
+
+            memo: schedule.memo || ""
+
+        });
+
+    }, [schedule]);
 
     function handleChange(e) {
 

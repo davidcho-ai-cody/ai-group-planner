@@ -73,5 +73,51 @@ class ScheduleService:
 
         return True
 
+    def update_schedule(
+
+        self,
+
+        db: Session,
+
+        schedule_id: int,
+
+        request: ScheduleCreate
+
+    ):
+
+        schedule = (
+
+            db.query(Schedule)
+
+            .filter(
+
+                Schedule.id == schedule_id
+
+            )
+
+            .first()
+
+        )
+
+        if not schedule:
+
+            return None
+
+        schedule.day_no = request.day_no
+        schedule.sort_order = request.sort_order
+        schedule.category = request.category
+        schedule.title = request.title
+        schedule.content = request.content
+        schedule.location = request.location
+        schedule.start_time = request.start_time
+        schedule.end_time = request.end_time
+        schedule.memo = request.memo
+
+        db.commit()
+
+        db.refresh(schedule)
+
+        return ScheduleResponse.model_validate(schedule)
+
 
 schedule_service = ScheduleService()

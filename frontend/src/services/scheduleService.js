@@ -70,3 +70,45 @@ export async function deleteSchedule(
     }
 
 }
+
+export async function updateSchedule(
+
+    scheduleId,
+
+    form
+
+) {
+
+    const response = await fetch(
+
+        `${BASE_URL}/schedules/${scheduleId}`,
+
+        {
+
+            method: "PUT",
+
+            headers: {
+
+                "Content-Type": "application/json"
+
+            },
+
+            body: JSON.stringify(form)
+
+        }
+
+    );
+
+    if (!response.ok) {
+
+        throw new Error(
+
+            "Update failed."
+
+        );
+
+    }
+
+    return response.json();
+
+}
