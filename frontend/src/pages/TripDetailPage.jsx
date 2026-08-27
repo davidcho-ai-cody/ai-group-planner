@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
     Link,
     useNavigate,
@@ -25,23 +25,41 @@ import {
 
 } from "../services/scheduleService";
 
+import {
+    createItem as createPreparationItem,
+    deleteItem as deletePreparationItem,
+    getItems as getPreparationItems,
+    saveItemOrder as savePreparationOrder,
+    updateChecked as updatePreparationChecked,
+    updateItem as updatePreparationItem
+} from "../services/preparationService";
+
 import TabMenu from "../components/TabMenu";
 import Timeline from "../components/Timeline";
-import Packing from "../components/Packing";
 import Expense from "../components/Expense";
 import AiHistory from "../components/AiHistory";
 import ScheduleDialog from "../components/ScheduleDialog";
 import ScheduleToolbar from "../components/ScheduleToolbar";
 import ConfirmDialog from "../components/ConfirmDialog";
 import TripDialog from "../components/TripDialog";
+import PreparationDialog from "../components/PreparationDialog";
+import PreparationProgress from "../components/PreparationProgress";
+import PreparationSection from "../components/PreparationSection";
 
 import {
     buildReorderPayload,
     getSchedulesForDay,
     groupSchedulesByDay,
-    renumberSortOrder,
-    reorderSchedules
+    renumberSortOrder
 } from "@/utils/scheduleOrderUtils";
+import {
+    reorderItems,
+    sortBySortOrder
+} from "@/utils/orderUtils";
+import {
+    FUKUOKA_PREPARATION_TEMPLATE,
+    getMissingTemplateItems
+} from "@/utils/preparationTemplates";
 
 import {
     Card,
@@ -72,6 +90,233 @@ function TripDetailPage() {
     const [tripDeleteOpen, setTripDeleteOpen] = useState(false);
     const [isTripDeleting, setIsTripDeleting] = useState(false);
     const [tripDeleteError, setTripDeleteError] = useState("");
+    const [preparationItems, setPreparationItems] = useState([]);
+    const [selectedPreparation, setSelectedPreparation] = useState(null);
+    const [preparationDialogOpen, setPreparationDialogOpen] = useState(false);
+    const [preparationDialogMode, setPreparationDialogMode] = useState("create");
+    const [dialogDefaultType, setDialogDefaultType] = useState("TODO");
+    const [preparationSaving, setPreparationSaving] = useState(false);
+    const [preparationLoading, setPreparationLoading] = useState(true);
+    const [preparationError, setPreparationError] = useState("");
+    const [pendingCheckedIds, setPendingCheckedIds] = useState(new Set());
+    const [preparationDeleteOpen, setPreparationDeleteOpen] = useState(false);
+    const [preparationDeleting, setPreparationDeleting] = useState(false);
+    const [preparationReordering, setPreparationReordering] = useState(false);
+    const [templateConfirmOpen, setTemplateConfirmOpen] = useState(false);
+    const [templateApplying, setTemplateApplying] = useState(false);
+    const [templateError, setTemplateError] = useState("");
+
+    const refreshPreparationItems = useCallback(async () => {
+        const items = await getPreparationItems(id);
+        setPreparationItems(items);
+    }, [id]);
+
+    function openPreparationCreate(type) {
+        setSelectedPreparation(null);
+        setPreparationDialogMode("create");
+        setDialogDefaultType(type);
+        setPreparationError("");
+        setPreparationDialogOpen(true);
+    }
+
+    function openPreparationEdit(item) {
+        setSelectedPreparation(item);
+        setPreparationDialogMode("edit");
+        setDialogDefaultType(item.type);
+        setPreparationError("");
+        setPreparationDialogOpen(true);
+    }
+
+    function closePreparationDialog() {
+        if (preparationSaving) return;
+
+        setPreparationDialogOpen(false);
+        setSelectedPreparation(null);
+        setPreparationError("");
+    }
+
+    async function handlePreparationSave(form) {
+        if (preparationSaving) return;
+
+        setPreparationSaving(true);
+        setPreparationError("");
+
+        try {
+            if (preparationDialogMode === "create") {
+                await createPreparationItem(id, form);
+            } else {
+                await updatePreparationItem(selectedPreparation.id, form);
+            }
+
+            await refreshPreparationItems();
+            setPreparationDialogOpen(false);
+            setSelectedPreparation(null);
+        } catch (error) {
+            console.error(error);
+            setPreparationError(error.message);
+        } finally {
+            setPreparationSaving(false);
+        }
+    }
+
+    async function handlePreparationChecked(item, checked) {
+        if (pendingCheckedIds.has(item.id)) return;
+
+        setPendingCheckedIds((currentIds) => {
+            const nextIds = new Set(currentIds);
+            nextIds.add(item.id);
+            return nextIds;
+        });
+        setPreparationError("");
+
+        try {
+            await updatePreparationChecked(item.id, checked);
+            await refreshPreparationItems();
+        } catch (error) {
+            console.error(error);
+            setPreparationError(error.message);
+        } finally {
+            setPendingCheckedIds((currentIds) => {
+                const nextIds = new Set(currentIds);
+                nextIds.delete(item.id);
+                return nextIds;
+            });
+        }
+    }
+
+    function openPreparationDelete(item) {
+        setSelectedPreparation(item);
+        setPreparationError("");
+        setPreparationDeleteOpen(true);
+    }
+
+    async function handlePreparationDelete() {
+        if (preparationDeleting || !selectedPreparation) return;
+
+        setPreparationDeleting(true);
+        setPreparationError("");
+
+        try {
+            await deletePreparationItem(selectedPreparation.id);
+            await refreshPreparationItems();
+            setPreparationDeleteOpen(false);
+            setSelectedPreparation(null);
+        } catch (error) {
+            console.error(error);
+            setPreparationError(error.message);
+        } finally {
+            setPreparationDeleting(false);
+        }
+    }
+
+    async function handlePreparationReorder(type, sourceId, targetId) {
+        if (preparationReordering) return;
+
+        const typeItems = sortBySortOrder(
+            preparationItems.filter((item) => item.type === type)
+        );
+        const reorderedItems = renumberSortOrder(
+            reorderItems(typeItems, sourceId, targetId)
+        );
+        const previousOrderById = new Map(
+            typeItems.map((item) => [item.id, item.sort_order])
+        );
+        const reorderedById = new Map(
+            reorderedItems.map((item) => [item.id, item.sort_order])
+        );
+
+        setPreparationItems((currentItems) =>
+            currentItems.map((item) =>
+                reorderedById.has(item.id)
+                    ? {
+                        ...item,
+                        sort_order: reorderedById.get(item.id)
+                    }
+                    : item
+            )
+        );
+        setPreparationReordering(true);
+        setPreparationError("");
+
+        try {
+            const savedItems = await savePreparationOrder(id, {
+                type,
+                item_ids: reorderedItems.map((item) => item.id)
+            });
+            const savedOrderById = new Map(
+                savedItems.map((item) => [item.id, item.sort_order])
+            );
+
+            setPreparationItems((currentItems) =>
+                currentItems.map((item) =>
+                    savedOrderById.has(item.id)
+                        ? {
+                            ...item,
+                            sort_order: savedOrderById.get(item.id)
+                        }
+                        : item
+                )
+            );
+        } catch (error) {
+            setPreparationItems((currentItems) =>
+                currentItems.map((item) =>
+                    previousOrderById.has(item.id)
+                        ? {
+                            ...item,
+                            sort_order: previousOrderById.get(item.id)
+                        }
+                        : item
+                )
+            );
+            console.error(error);
+            setPreparationError(error.message);
+        } finally {
+            setPreparationReordering(false);
+        }
+    }
+
+    async function handleTemplateApply() {
+        if (templateApplying) return;
+
+        const missingItems = getMissingTemplateItems(
+            FUKUOKA_PREPARATION_TEMPLATE,
+            preparationItems
+        );
+
+        if (missingItems.length === 0) {
+            setTemplateConfirmOpen(false);
+            return;
+        }
+
+        setTemplateApplying(true);
+        setTemplateError("");
+
+        try {
+            const results = await Promise.allSettled(
+                missingItems.map((item) => createPreparationItem(id, item))
+            );
+
+            await refreshPreparationItems();
+
+            const failedCount = results.filter(
+                (result) => result.status === "rejected"
+            ).length;
+
+            if (failedCount > 0) {
+                setTemplateError(
+                    `${failedCount}개 항목을 추가하지 못했습니다. 다시 시도해 주세요.`
+                );
+                return;
+            }
+
+            setTemplateConfirmOpen(false);
+        } catch (error) {
+            console.error(error);
+            setTemplateError(error.message);
+        } finally {
+            setTemplateApplying(false);
+        }
+    }
 
     async function handleTripDelete() {
         if (isTripDeleting) return;
@@ -126,7 +371,7 @@ function TripDetailPage() {
         const daySchedules = getSchedulesForDay(grouped, day);
         const reordered = renumberSortOrder(
 
-            reorderSchedules(
+            reorderItems(
                 daySchedules,
                 sourceId,
                 targetId
@@ -233,7 +478,39 @@ function TripDetailPage() {
 
         fetchData();
 
-    }, [id]);
+        async function fetchPreparationData() {
+            setPreparationLoading(true);
+            setPreparationError("");
+
+            try {
+                await refreshPreparationItems();
+            } catch (error) {
+                console.error(error);
+                setPreparationError(error.message);
+            } finally {
+                setPreparationLoading(false);
+            }
+        }
+
+        fetchPreparationData();
+
+    }, [id, refreshPreparationItems]);
+
+    const preparationTotal = preparationItems.length;
+    const preparationCompleted = preparationItems.filter(
+        (item) => item.checked === true
+    ).length;
+    const preparationPercent = preparationTotal === 0
+        ? 0
+        : Math.round(
+            (preparationCompleted / preparationTotal) * 100
+        );
+    const todoPreparationItems = sortBySortOrder(
+        preparationItems.filter((item) => item.type === "TODO")
+    );
+    const packingPreparationItems = sortBySortOrder(
+        preparationItems.filter((item) => item.type === "PACKING")
+    );
 
     if (!trip) {
 
@@ -394,7 +671,69 @@ function TripDetailPage() {
 
                 )}
 
-                {activeTab === "packing" && <Packing />}
+                {activeTab === "preparation" && (
+                    <div className="space-y-6">
+                        {preparationError &&
+                            !preparationDialogOpen &&
+                            !preparationDeleteOpen && (
+                                <div
+                                    role="alert"
+                                    className="rounded-lg bg-red-50 p-3 text-sm text-red-700"
+                                >
+                                    {preparationError}
+                                </div>
+                            )}
+
+                        <div className="flex justify-end">
+                            <Button
+                                type="button"
+                                disabled={preparationLoading}
+                                onClick={() => {
+                                    setTemplateError("");
+                                    setTemplateConfirmOpen(true);
+                                }}
+                            >
+                                기본 준비물 추가
+                            </Button>
+                        </div>
+
+                        <PreparationProgress
+                            completed={preparationCompleted}
+                            total={preparationTotal}
+                            percent={preparationPercent}
+                        />
+
+                        <PreparationSection
+                            type="TODO"
+                            title="해야 할 일"
+                            icon="📋"
+                            items={todoPreparationItems}
+                            isLoading={preparationLoading}
+                            pendingItemIds={pendingCheckedIds}
+                            reorderDisabled={preparationReordering}
+                            onAdd={openPreparationCreate}
+                            onToggle={handlePreparationChecked}
+                            onEdit={openPreparationEdit}
+                            onDelete={openPreparationDelete}
+                            onReorder={handlePreparationReorder}
+                        />
+
+                        <PreparationSection
+                            type="PACKING"
+                            title="준비물"
+                            icon="🎒"
+                            items={packingPreparationItems}
+                            isLoading={preparationLoading}
+                            pendingItemIds={pendingCheckedIds}
+                            reorderDisabled={preparationReordering}
+                            onAdd={openPreparationCreate}
+                            onToggle={handlePreparationChecked}
+                            onEdit={openPreparationEdit}
+                            onDelete={openPreparationDelete}
+                            onReorder={handlePreparationReorder}
+                        />
+                    </div>
+                )}
 
                 {activeTab === "expense" && <Expense />}
 
@@ -564,6 +903,56 @@ function TripDetailPage() {
                 error={tripUpdateError}
                 onClose={closeTripDialog}
                 onSave={handleTripUpdate}
+            />
+
+            <PreparationDialog
+                open={preparationDialogOpen}
+                mode={preparationDialogMode}
+                item={selectedPreparation}
+                defaultType={dialogDefaultType}
+                isSaving={preparationSaving}
+                error={preparationError}
+                onClose={closePreparationDialog}
+                onSave={handlePreparationSave}
+            />
+
+            <ConfirmDialog
+                open={preparationDeleteOpen}
+                title="준비 항목을 삭제하시겠습니까?"
+                description={
+                    selectedPreparation
+                        ? `"${selectedPreparation.title}" 항목을 삭제합니다.`
+                        : ""
+                }
+                confirmLabel="삭제"
+                isProcessing={preparationDeleting}
+                error={preparationError}
+                onCancel={() => {
+                    if (preparationDeleting) return;
+
+                    setPreparationDeleteOpen(false);
+                    setSelectedPreparation(null);
+                    setPreparationError("");
+                }}
+                onConfirm={handlePreparationDelete}
+            />
+
+            <ConfirmDialog
+                open={templateConfirmOpen}
+                title="기본 준비 항목을 추가하시겠습니까?"
+                description="후쿠오카 여행용 해야 할 일과 준비물 중 아직 등록되지 않은 항목만 추가합니다."
+                confirmLabel="추가"
+                confirmVariant="default"
+                processingLabel="추가 중..."
+                isProcessing={templateApplying}
+                error={templateError}
+                onCancel={() => {
+                    if (templateApplying) return;
+
+                    setTemplateConfirmOpen(false);
+                    setTemplateError("");
+                }}
+                onConfirm={handleTemplateApply}
             />
 
             <ConfirmDialog

@@ -49,6 +49,7 @@ Response: 204 No Content
 Delete policy
 
 - Delete schedules for the trip
+- Delete preparation items for the trip
 - Delete the trip
 - Commit both operations in one transaction
 - 404: Trip not found
@@ -69,11 +70,17 @@ PUT /schedules/trip/{id}/reorder
 
 ----------------------------
 
-## Packing
+## Preparation
 
-GET /trips/{id}/packing
+GET /trips/{id}/preparation-items
 
-POST /trips/{id}/packing
+POST /trips/{id}/preparation-items
+
+PUT /preparation-items/{item_id}
+
+PUT /preparation-items/{item_id}/checked
+
+DELETE /preparation-items/{item_id}
 
 ----------------------------
 

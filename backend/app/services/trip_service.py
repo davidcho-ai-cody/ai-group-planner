@@ -3,6 +3,7 @@ from datetime import datetime
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
+from app.models.preparation_item import PreparationItem
 from app.models.schedule import Schedule
 from app.models.trip import Trip
 from app.schemas.trip import (
@@ -126,6 +127,12 @@ class TripService:
             (
                 db.query(Schedule)
                 .filter(Schedule.trip_id == trip_id)
+                .delete(synchronize_session=False)
+            )
+
+            (
+                db.query(PreparationItem)
+                .filter(PreparationItem.trip_id == trip_id)
                 .delete(synchronize_session=False)
             )
 

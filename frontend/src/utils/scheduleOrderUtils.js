@@ -1,3 +1,8 @@
+import {
+    renumberSortOrder,
+    reorderItems
+} from "./orderUtils";
+
 export function groupSchedulesByDay(schedules) {
     return schedules.reduce((grouped, schedule) => {
         const day = schedule.day_no;
@@ -41,35 +46,10 @@ export function getSchedulesForDay(groupedSchedules, day) {
 }
 
 export function reorderSchedules(schedules, sourceId, targetId) {
-    const reordered = [...schedules];
-    const sourceIndex = reordered.findIndex(
-        (schedule) => schedule.id === sourceId
-    );
-    const targetIndex = reordered.findIndex(
-        (schedule) => schedule.id === targetId
-    );
-
-    if (
-        sourceIndex === -1 ||
-        targetIndex === -1 ||
-        sourceIndex === targetIndex
-    ) {
-        return reordered;
-    }
-
-    const [movedSchedule] = reordered.splice(sourceIndex, 1);
-
-    reordered.splice(targetIndex, 0, movedSchedule);
-
-    return reordered;
+    return reorderItems(schedules, sourceId, targetId);
 }
 
-export function renumberSortOrder(schedules) {
-    return schedules.map((schedule, index) => ({
-        ...schedule,
-        sort_order: index + 1
-    }));
-}
+export { renumberSortOrder };
 
 export function buildReorderPayload(dayNo, schedules) {
     return {

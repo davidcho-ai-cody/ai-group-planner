@@ -14,7 +14,11 @@ Sprint 12
 
 ☑ Delete Trip
 
-☐ Packing CRUD
+☑ Preparation Backend
+
+☑ Preparation Frontend Service 및 기본 CRUD UI
+
+☐ Preparation TripDetailPage 연결
 
 ☐ Expense CRUD
 
@@ -28,12 +32,12 @@ feature/react-router
 
 다음 Commit
 
-feat: add trip delete
+feat: add preparation frontend base
 
 ---
 
 주의사항
 
-Packing CRUD 설계
+Preparation Frontend 설계 재사용
 
 dateUtils 재사용

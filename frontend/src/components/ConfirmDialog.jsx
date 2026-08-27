@@ -12,6 +12,10 @@ function ConfirmDialog({
 
     confirmLabel = "삭제",
 
+    confirmVariant = "destructive",
+
+    processingLabel = "처리 중...",
+
     isProcessing = false,
 
     error = "",
@@ -108,12 +112,12 @@ function ConfirmDialog({
 
                     <Button
                         type="button"
-                        variant="destructive"
+                        variant={confirmVariant}
                         disabled={isProcessing}
                         onClick={onConfirm}
                     >
 
-                        {isProcessing ? "삭제 중..." : confirmLabel}
+                        {isProcessing ? processingLabel : confirmLabel}
 
                     </Button>
 

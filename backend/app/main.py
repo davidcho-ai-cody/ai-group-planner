@@ -4,10 +4,11 @@ from app.db.database import engine
 
 from fastapi.middleware.cors import CORSMiddleware
 
-Base.metadata.create_all(bind=engine)
-
+from app.api.preparation import router as preparation_router
 from app.api.trip import router as trip_router
 from app.api.schedule import router as schedule_router
+
+Base.metadata.create_all(bind=engine)
 
 app = FastAPI()
 
@@ -23,6 +24,7 @@ app.add_middleware(
 
 app.include_router(trip_router)
 app.include_router(schedule_router)
+app.include_router(preparation_router)
 
 @app.get("/")
 def root():

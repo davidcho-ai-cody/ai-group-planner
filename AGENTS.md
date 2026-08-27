@@ -155,3 +155,9 @@ Push
 7. Commit
 8. Update DEVLOG
 9. Update NEXT_TASK
+
+## Git Commit Policy
+
+- 기능 단위(도메인 단위)로 커밋한다.
+- 리팩토링은 별도 커밋으로 분리한다.
+- 한 Sprint가 완료되면 커밋한다.

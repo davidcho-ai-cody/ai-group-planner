@@ -20,14 +20,21 @@
 - Application Service 기반 Schedule 및 Trip 트랜잭션 삭제
 - Trip CRUD 완료
 - 여행 기간 축소 시 일정 충돌 방지
+- PreparationItem Backend 모델 및 Migration
+- Preparation CRUD API
+- TODO/PACKING Enum 및 checked 전용 PUT API
+- Trip 삭제 시 PreparationItem 트랜잭션 삭제
+- Preparation Frontend Service
+- PreparationItem, PreparationSection 기본 CRUD UI
+- PreparationForm, PreparationDialog 생성·수정 공통 UI
 
 ### 현재 진행률
 
-약 70%
+약 78%
 
 ### 다음 작업
 
-- Packing CRUD
+- Preparation TripDetailPage 연결
 - Expense CRUD
 
 ### 메모
@@ -37,3 +44,7 @@ Timeline 구조가 안정화됨.
 Sprint 10 Drag & Drop 완료.
 
 Sprint 11 Trip CRUD 완료.
+
+Sprint 12 Preparation Backend 완료.
+
+Sprint 12 Preparation Frontend Service 및 기본 CRUD UI 완료.
