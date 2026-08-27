@@ -1,5 +1,5 @@
 from datetime import datetime
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class ScheduleCreate(BaseModel):
@@ -21,6 +21,12 @@ class ScheduleCreate(BaseModel):
     end_time: datetime | None = None
 
     memo: str | None = None
+
+
+class ScheduleReorderRequest(BaseModel):
+
+    day_no: int = Field(ge=1)
+    schedule_ids: list[int] = Field(min_length=1)
 
 
 class ScheduleResponse(BaseModel):

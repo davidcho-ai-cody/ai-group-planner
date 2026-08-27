@@ -112,3 +112,25 @@ export async function updateSchedule(
     return response.json();
 
 }
+
+export async function saveScheduleOrder(
+    tripId,
+    payload
+) {
+    const response = await fetch(
+        `${BASE_URL}/schedules/trip/${tripId}/reorder`,
+        {
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(payload)
+        }
+    );
+
+    if (!response.ok) {
+        throw new Error("Failed to save schedule order.");
+    }
+
+    return response.json();
+}

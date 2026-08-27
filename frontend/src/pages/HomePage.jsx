@@ -1,10 +1,52 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+
 import TripCard from "../components/TripCard";
-import { getTrips } from "../services/tripService";
+import TripDialog from "../components/TripDialog";
+import {
+    createTrip,
+    getTrips
+} from "../services/tripService";
+
+import { Button } from "@/components/ui/button";
 
 function HomePage() {
 
+    const navigate = useNavigate();
     const [trips, setTrips] = useState([]);
+    const [tripDialogOpen, setTripDialogOpen] = useState(false);
+    const [isTripSaving, setIsTripSaving] = useState(false);
+    const [tripCreateError, setTripCreateError] = useState("");
+
+    function closeTripDialog() {
+        if (isTripSaving) return;
+
+        setTripDialogOpen(false);
+        setTripCreateError("");
+    }
+
+    async function handleCreateTrip(form) {
+        setIsTripSaving(true);
+        setTripCreateError("");
+
+        try {
+            const createdTrip = await createTrip(form);
+
+            setTrips((currentTrips) => [
+                ...currentTrips,
+                createdTrip
+            ]);
+            setTripDialogOpen(false);
+            navigate(`/trip/${createdTrip.id}`);
+
+        } catch (error) {
+            console.error(error);
+            setTripCreateError(error.message);
+
+        } finally {
+            setIsTripSaving(false);
+        }
+    }
 
     useEffect(() => {
 
@@ -36,11 +78,18 @@ function HomePage() {
                 AI Group Planner
             </h1>
 
-            <button>
+            <Button
+                type="button"
+                className="my-6"
+                onClick={() => {
+                    setTripCreateError("");
+                    setTripDialogOpen(true);
+                }}
+            >
 
                 + 여행 만들기
 
-            </button>
+            </Button>
 
             <hr />
 
@@ -52,6 +101,16 @@ function HomePage() {
                 />
 
             ))}
+
+            <TripDialog
+                open={tripDialogOpen}
+                mode="create"
+                trip={null}
+                isSaving={isTripSaving}
+                error={tripCreateError}
+                onClose={closeTripDialog}
+                onSave={handleCreateTrip}
+            />
 
         </div>
 

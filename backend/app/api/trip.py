@@ -1,16 +1,17 @@
-from fastapi import APIRouter
-
-from app.schemas.trip import TripCreate, TripResponse
-from app.services.trip_service import trip_service
-
-from fastapi import Depends
+from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy.orm import Session
+
 from app.db.database import get_db
-
-from app.schemas.trip import TripRead
-
-from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy.orm import Session
+from app.schemas.trip import (
+    TripCreate,
+    TripRead,
+    TripUpdate
+)
+from app.services.trip_service import (
+    TripDateRangeConflictError,
+    TripNotFoundError,
+    trip_service
+)
 
 router = APIRouter(
     prefix="/trips",
@@ -20,7 +21,8 @@ router = APIRouter(
 
 @router.post(
     "",
-    response_model=TripResponse
+    response_model=TripRead,
+    status_code=status.HTTP_201_CREATED
 )
 def create_trip(
     request: TripCreate,
@@ -35,7 +37,7 @@ def get_trips(
 ):
     return trip_service.get_trips(db)
 
-@router.get("/{trip_id}")
+@router.get("/{trip_id}", response_model=TripRead)
 def get_trip(
     trip_id: int,
     db: Session = Depends(get_db)
@@ -49,3 +51,50 @@ def get_trip(
         )
 
     return trip
+
+
+@router.put("/{trip_id}", response_model=TripRead)
+def update_trip(
+    trip_id: int,
+    request: TripUpdate,
+    db: Session = Depends(get_db)
+):
+    try:
+        return trip_service.update_trip(
+            db,
+            trip_id,
+            request
+        )
+
+    except TripNotFoundError as error:
+        raise HTTPException(
+            status_code=404,
+            detail=str(error)
+        ) from error
+
+    except TripDateRangeConflictError as error:
+        raise HTTPException(
+            status_code=409,
+            detail=str(error)
+        ) from error
+
+
+@router.delete(
+    "/{trip_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    response_class=Response
+)
+def delete_trip(
+    trip_id: int,
+    db: Session = Depends(get_db)
+):
+    try:
+        trip_service.delete_trip(db, trip_id)
+
+    except TripNotFoundError as error:
+        raise HTTPException(
+            status_code=404,
+            detail=str(error)
+        ) from error
+
+    return Response(status_code=status.HTTP_204_NO_CONTENT)

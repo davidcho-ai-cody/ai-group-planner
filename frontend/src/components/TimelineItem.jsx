@@ -1,4 +1,5 @@
 import { Badge } from "@/components/ui/badge";
+import { useSortable } from "@dnd-kit/react/sortable";
 
 const categoryInfo = {
     TRANSPORT: {
@@ -31,6 +32,12 @@ function TimelineItem({
 
     schedule,
 
+    day,
+
+    index,
+
+    reorderDisabled,
+
     isLast,
 
     selected,
@@ -38,6 +45,21 @@ function TimelineItem({
     onClick
 
 }) {
+
+    const sortableType = `schedule-day-${day}`;
+
+    const {
+        ref,
+        handleRef,
+        isDragSource
+    } = useSortable({
+        id: schedule.id,
+        index,
+        group: day,
+        type: sortableType,
+        accept: sortableType,
+        disabled: reorderDisabled
+    });
 
     const info =
         categoryInfo[schedule.category] || {
@@ -48,6 +70,7 @@ function TimelineItem({
     return (
 
         <div
+            ref={ref}
             onClick={onClick}
             className={`
                 relative
@@ -56,11 +79,49 @@ function TimelineItem({
                 cursor-pointer
                 rounded-xl
                 transition-all
+                ${isDragSource
+                    ? "z-10 opacity-70 shadow-lg"
+                    : ""}
                 ${selected
                     ? "ring-2 ring-blue-500 bg-blue-50"
                     : "hover:bg-slate-50"}
             `}
         >
+
+            <button
+                ref={handleRef}
+                type="button"
+                disabled={reorderDisabled}
+                aria-label={`${schedule.title} 일정 순서 변경`}
+                onClick={(event) => event.stopPropagation()}
+                className="
+                    self-start
+                    mt-1
+                    flex
+                    h-11
+                    w-11
+                    shrink-0
+                    touch-none
+                    cursor-grab
+                    items-center
+                    justify-center
+                    rounded-lg
+                    text-xl
+                    text-gray-400
+                    hover:bg-gray-100
+                    hover:text-gray-700
+                    focus-visible:outline-none
+                    focus-visible:ring-2
+                    focus-visible:ring-blue-500
+                    active:cursor-grabbing
+                    disabled:cursor-not-allowed
+                    disabled:opacity-40
+                "
+            >
+
+                ⠿
+
+            </button>
 
             {/* 시간 */}
 

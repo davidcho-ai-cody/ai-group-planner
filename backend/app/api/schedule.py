@@ -10,9 +10,14 @@ from sqlalchemy.orm import Session
 from app.db.database import get_db
 from app.schemas.schedule import (
     ScheduleCreate,
+    ScheduleReorderRequest,
     ScheduleResponse
 )
-from app.services.schedule_service import schedule_service
+from app.services.schedule_service import (
+    ScheduleReorderError,
+    TripNotFoundError,
+    schedule_service
+)
 
 router = APIRouter(
     prefix="/schedules",
@@ -46,6 +51,35 @@ def get_schedules(
         db,
         trip_id
     )
+
+
+@router.put(
+    "/trip/{trip_id}/reorder",
+    response_model=List[ScheduleResponse]
+)
+def reorder_schedules(
+    trip_id: int,
+    request: ScheduleReorderRequest,
+    db: Session = Depends(get_db)
+):
+    try:
+        return schedule_service.reorder_schedules(
+            db,
+            trip_id,
+            request
+        )
+
+    except TripNotFoundError as error:
+        raise HTTPException(
+            status_code=404,
+            detail=str(error)
+        ) from error
+
+    except ScheduleReorderError as error:
+        raise HTTPException(
+            status_code=400,
+            detail=str(error)
+        ) from error
 
 
 @router.delete(

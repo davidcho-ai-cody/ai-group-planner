@@ -13,7 +13,9 @@ function TimelineDay({
 
     onSelectSchedule,
 
-    onAddSchedule
+    onAddSchedule,
+
+    reorderDisabled
 
 }) {
 
@@ -104,6 +106,12 @@ function TimelineDay({
                             key={schedule.id}
 
                             schedule={schedule}
+
+                            day={day}
+
+                            index={index}
+
+                            reorderDisabled={reorderDisabled}
 
                             isLast={index === items.length - 1}
 

@@ -1,53 +1,33 @@
 # AI Group Planner
 
-## Overview
-
-AI 기반 그룹 여행 일정 관리 서비스
-
----
-
-## Features
-
-- 여행 일정 관리
-- AI 일정 추천
-- 준비물 관리
-- 예산 관리
-
----
-
-## Architecture
-
-React
-
-↓
-
-FastAPI
-
-↓
-
-SQLite
-
-↓
-
-LangGraph
-
-↓
-
-OpenAI
-
----
+AI와 함께 여행을 계획하는
+Group Planner 프로젝트
 
 ## Tech Stack
 
-Backend
-- FastAPI
-
 Frontend
-- React
 
-Database
+- React
+- Vite
+- TailwindCSS
+
+Backend
+
+- FastAPI
+- SQLAlchemy
 - SQLite
 
-AI
-- LangGraph
-- OpenAI
+## 주요 기능
+
+- Trip 관리
+- Schedule 관리
+- Timeline
+- Packing
+- Expense
+- AI Proposal (예정)
+
+## 개발 상태
+
+현재 MVP 개발 중
+
+약 55% 완료

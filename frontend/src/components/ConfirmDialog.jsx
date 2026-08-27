@@ -10,6 +10,12 @@ function ConfirmDialog({
 
     description,
 
+    confirmLabel = "삭제",
+
+    isProcessing = false,
+
+    error = "",
+
     onCancel,
 
     onConfirm
@@ -33,6 +39,8 @@ function ConfirmDialog({
         >
 
             <div
+                role="dialog"
+                aria-modal="true"
                 className="
                     bg-white
                     rounded-xl
@@ -66,6 +74,19 @@ function ConfirmDialog({
 
                 </p>
 
+                {error && (
+
+                    <p
+                        role="alert"
+                        className="mb-6 rounded-lg bg-red-50 p-3 text-sm text-red-700"
+                    >
+
+                        {error}
+
+                    </p>
+
+                )}
+
                 <div
                     className="
                         flex
@@ -75,7 +96,9 @@ function ConfirmDialog({
                 >
 
                     <Button
+                        type="button"
                         variant="secondary"
+                        disabled={isProcessing}
                         onClick={onCancel}
                     >
 
@@ -84,11 +107,13 @@ function ConfirmDialog({
                     </Button>
 
                     <Button
+                        type="button"
                         variant="destructive"
+                        disabled={isProcessing}
                         onClick={onConfirm}
                     >
 
-                        삭제
+                        {isProcessing ? "삭제 중..." : confirmLabel}
 
                     </Button>
 

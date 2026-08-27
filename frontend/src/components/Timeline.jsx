@@ -1,4 +1,6 @@
 import TimelineDay from "./TimelineDay";
+import { DragDropProvider } from "@dnd-kit/react";
+import { isSortableOperation } from "@dnd-kit/react/sortable";
 
 import {
 
@@ -8,29 +10,25 @@ import {
 
 } from "@/utils/dateUtils";
 
+import {
+
+    getSchedulesForDay,
+
+    groupSchedulesByDay
+
+} from "@/utils/scheduleOrderUtils";
+
 function Timeline({
     trip,
     schedules,
     selectedSchedule,
     onSelectSchedule,
-    onAddSchedule
+    onAddSchedule,
+    onReorderSchedule,
+    reorderDisabled
 }) {
 
-    const grouped = schedules.reduce((acc, schedule) => {
-
-        if (!acc[schedule.day_no]) {
-
-            acc[schedule.day_no] = [];
-
-        }
-
-        acc[schedule.day_no].push(schedule);
-
-        return acc;
-
-    }, {});
-
-    const startDate = new Date(trip.start_date);
+    const grouped = groupSchedulesByDay(schedules);
 
     const totalDays = calculateTripDays(
 
@@ -40,9 +38,43 @@ function Timeline({
 
     );
 
+    function handleDragEnd(event) {
+
+        if (
+            reorderDisabled ||
+            event.canceled ||
+            !isSortableOperation(event.operation)
+        ) {
+            return;
+        }
+
+        const { source, target } = event.operation;
+
+        if (
+            !target ||
+            source.id === target.id ||
+            source.initialGroup !== target.group
+        ) {
+            return;
+        }
+
+        onReorderSchedule(
+
+            Number(source.initialGroup),
+
+            source.id,
+
+            target.id
+
+        );
+
+    }
+
     return (
 
-        <div className="space-y-12">
+        <DragDropProvider onDragEnd={handleDragEnd}>
+
+            <div className="space-y-12">
 
             {Array.from({ length: totalDays }, (_, index) => {
 
@@ -56,37 +88,13 @@ function Timeline({
 
                 );
 
-                const items = [...(grouped[day] || [])]
+                const items = getSchedulesForDay(
 
-                    .sort((a, b) => {
+                    grouped,
 
-                        if (a.start_time && b.start_time) {
+                    day
 
-                            return (
-
-                                new Date(a.start_time) -
-
-                                new Date(b.start_time)
-
-                            );
-
-                        }
-
-                        if (!a.start_time && b.start_time) {
-
-                            return 1;
-
-                        }
-
-                        if (a.start_time && !b.start_time) {
-
-                            return -1;
-
-                        }
-
-                        return a.sort_order - b.sort_order;
-
-                    });
+                );
 
                 return (
 
@@ -106,13 +114,17 @@ function Timeline({
 
                         onAddSchedule={onAddSchedule}
 
+                        reorderDisabled={reorderDisabled}
+
                     />
 
                 );
 
             })}
 
-        </div>
+            </div>
+
+        </DragDropProvider>
 
     );
 
