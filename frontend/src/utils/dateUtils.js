@@ -66,3 +66,41 @@ export function getTripDate(
     return formatTripDate(date);
 
 }
+
+export function getTripDateInputValue(
+
+    startDate,
+
+    dayNo
+
+) {
+
+    if (!startDate || !dayNo) {
+        return "";
+    }
+
+    const [year, month, day] = startDate
+        .split("-")
+        .map(Number);
+
+    const date = new Date(year, month - 1, day);
+
+    date.setDate(
+
+        date.getDate() + Number(dayNo) - 1
+
+    );
+
+    const yyyy = date.getFullYear();
+
+    const mm = String(
+        date.getMonth() + 1
+    ).padStart(2, "0");
+
+    const dd = String(
+        date.getDate()
+    ).padStart(2, "0");
+
+    return `${yyyy}-${mm}-${dd}`;
+
+}

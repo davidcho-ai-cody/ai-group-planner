@@ -83,6 +83,7 @@ function TripDetailPage() {
     const [selectedSchedule, setSelectedSchedule] = useState(null);
     const [confirmOpen, setConfirmOpen] = useState(false);
     const [dialogMode, setDialogMode] = useState("create");
+    const [scheduleSaveError, setScheduleSaveError] = useState("");
     const [isReordering, setIsReordering] = useState(false);
     const [tripDialogOpen, setTripDialogOpen] = useState(false);
     const [isTripSaving, setIsTripSaving] = useState(false);
@@ -609,6 +610,8 @@ function TripDetailPage() {
 
                                 setSelectedSchedule(null);
 
+                                setScheduleSaveError("");
+
                                 setSelectedDay(1);
 
                                 setOpenDialog(true);
@@ -620,6 +623,8 @@ function TripDetailPage() {
                                 if (!selectedSchedule) return;
 
                                 setDialogMode("edit");
+
+                                setScheduleSaveError("");
 
                                 setOpenDialog(true);
 
@@ -658,6 +663,8 @@ function TripDetailPage() {
                                 setDialogMode("create");
 
                                 setSelectedSchedule(null);
+
+                                setScheduleSaveError("");
 
                                 setSelectedDay(Number(day));
 
@@ -771,11 +778,21 @@ function TripDetailPage() {
 
                 day={selectedDay}
 
+                tripStartDate={trip.start_date}
+
                 schedule={selectedSchedule}
+
+                error={scheduleSaveError}
 
                 open={openDialog}
 
-                onClose={() => setOpenDialog(false)}
+                onClose={() => {
+
+                    setScheduleSaveError("");
+
+                    setOpenDialog(false);
+
+                }}
 
                 onSave={async (form) => {
 
@@ -833,6 +850,8 @@ function TripDetailPage() {
 
                         setSelectedSchedule(null);
 
+                        setScheduleSaveError("");
+
                         setOpenDialog(false);
 
                     }
@@ -841,7 +860,7 @@ function TripDetailPage() {
 
                         console.error(err);
 
-                        alert("저장 실패");
+                        setScheduleSaveError(err.message);
 
                     }
 

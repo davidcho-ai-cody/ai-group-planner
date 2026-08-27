@@ -1,4 +1,5 @@
 import ScheduleForm from "./ScheduleForm";
+import { getTripDateInputValue } from "@/utils/dateUtils";
 
 function ScheduleDialog({
 
@@ -6,7 +7,11 @@ function ScheduleDialog({
 
     day,
 
+    tripStartDate,
+
     schedule,
+
+    error,
 
     open,
 
@@ -17,6 +22,10 @@ function ScheduleDialog({
 }) {
 
     if (!open) return null;
+
+    const defaultDate = mode === "create"
+        ? getTripDateInputValue(tripStartDate, day)
+        : "";
 
     return (
 
@@ -72,6 +81,10 @@ function ScheduleDialog({
                 <ScheduleForm
 
                     schedule={schedule}
+
+                    defaultDate={defaultDate}
+
+                    serverError={error}
                     
                     onSave={onSave}
 
