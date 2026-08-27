@@ -206,6 +206,27 @@ Public Release
 
 ---
 
+# Future UX Ideas
+
+아래 항목은 Roadmap 수준의 아이디어이다.
+
+이번 Sprint에서는 구현하지 않는다.
+
+- Context Menu
+- Schedule Duplicate
+- Move To Another Day
+- AI Schedule Recommendation
+- Expense Quick Add
+- Receipt OCR
+- AI Expense Analysis
+- Budget
+- Charts
+- Kakao Settlement Share
+- Preparation Smart Template
+- Drag & Drop Between Days
+
+---
+
 # Long-term Goal
 
 AI Group Planner는

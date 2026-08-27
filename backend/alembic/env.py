@@ -8,6 +8,7 @@ from app.db.database import Base
 from app.models.trip import Trip
 from app.models.schedule import Schedule
 from app.models.preparation_item import PreparationItem
+from app.models.expense import Expense
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.

@@ -1,5 +1,27 @@
 # API
 
+## Environment
+
+Frontend API requests use `VITE_API_BASE_URL`.
+
+Default:
+
+```env
+VITE_API_BASE_URL=http://127.0.0.1:8000
+```
+
+Backend CORS origins use `BACKEND_CORS_ORIGINS`.
+
+Default:
+
+```env
+BACKEND_CORS_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
+```
+
+For same Wi-Fi mobile testing, set both values to the PC IP.
+
+---
+
 ## Trip
 
 GET /trips
@@ -50,11 +72,12 @@ Delete policy
 
 - Delete schedules for the trip
 - Delete preparation items for the trip
+- Delete expenses for the trip
 - Delete the trip
-- Commit both operations in one transaction
+- Commit operations in one transaction
 - 404: Trip not found
 
-----------------------------
+---
 
 ## Schedule
 
@@ -68,7 +91,7 @@ DELETE /schedules/{id}
 
 PUT /schedules/trip/{id}/reorder
 
-----------------------------
+---
 
 ## Preparation
 
@@ -82,10 +105,75 @@ PUT /preparation-items/{item_id}/checked
 
 DELETE /preparation-items/{item_id}
 
-----------------------------
+PUT /trips/{id}/preparation-items/reorder
+
+---
 
 ## Expense
 
 GET /trips/{id}/expenses
 
 POST /trips/{id}/expenses
+
+Request
+
+```json
+{
+  "title": "점심 식사",
+  "amount": 48000,
+  "payer": "David",
+  "category": "FOOD",
+  "memo": "라멘",
+  "expense_date": "2026-09-10",
+  "schedule_id": null
+}
+```
+
+Response: 201 Created with created expense
+
+PUT /expenses/{expense_id}
+
+Request
+
+```json
+{
+  "title": "점심 식사",
+  "amount": 48000,
+  "payer": "David",
+  "category": "FOOD",
+  "memo": "라멘",
+  "expense_date": "2026-09-10",
+  "schedule_id": null
+}
+```
+
+Response: updated expense
+
+DELETE /expenses/{expense_id}
+
+Response: 204 No Content
+
+PUT /trips/{id}/expenses/reorder
+
+Request
+
+```json
+{
+  "expense_date": "2026-09-10",
+  "expense_ids": [3, 1, 2]
+}
+```
+
+Response: reordered expenses for the date
+
+Categories
+
+- FOOD
+- CAFE
+- TRANSPORT
+- HOTEL
+- FLIGHT
+- SHOPPING
+- TOUR
+- ACTIVITY
+- ETC

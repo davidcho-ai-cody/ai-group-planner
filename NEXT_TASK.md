@@ -2,25 +2,33 @@
 
 현재 Sprint
 
-Sprint 12
+Sprint 13 - Expense Module 마무리
 
 ---
 
-다음 작업
+# Sprint 13 완료 항목
 
-☑ Edit Trip
+- Expense Backend
+- Expense Frontend CRUD
+- Expense Summary
+- Expense Settlement(MVP)
+- Expense Drag & Drop
+- Environment Configuration Standardization
+- API Base URL 환경변수화
+- Backend CORS 환경변수화
+- .env.example 추가
+- Mobile Test 지원
 
-☑ Create Trip UI
+---
 
-☑ Delete Trip
+# 다음 작업 우선순위
 
-☑ Preparation Backend
-
-☑ Preparation Frontend Service 및 기본 CRUD UI
-
-☐ Preparation TripDetailPage 연결
-
-☐ Expense CRUD
+1. Expense UX 개선
+2. Context Menu (... 메뉴)
+3. Schedule 다른 날짜 이동
+4. Schedule 복제
+5. Expense Context Menu
+6. AI Recommendation 기반 UX
 
 ---
 
@@ -32,12 +40,13 @@ feature/react-router
 
 다음 Commit
 
-feat: add preparation frontend base
+feat: complete expense module and standardize environment config
 
 ---
 
 주의사항
 
-Preparation Frontend 설계 재사용
-
-dateUtils 재사용
+- 기존 API 계약 변경 금지
+- AI는 추천과 생성에만 사용
+- Expense UX는 여행 중 빠른 입력, 빠른 확인, 빠른 정산을 우선
+- Context Menu 기능은 사용자 승인 기반 액션으로 설계

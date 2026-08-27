@@ -742,7 +742,7 @@ function TripDetailPage() {
                     </div>
                 )}
 
-                {activeTab === "expense" && <Expense />}
+                {activeTab === "expense" && <Expense trip={trip} />}
 
                 {activeTab === "history" && <AiHistory />}
 

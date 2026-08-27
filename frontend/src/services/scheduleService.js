@@ -1,9 +1,9 @@
-const BASE_URL = "http://127.0.0.1:8000";
+import { API_BASE_URL } from "./apiConfig";
 
 export async function getSchedules(tripId) {
 
     const response = await fetch(
-        `${BASE_URL}/schedules/trip/${tripId}`
+        `${API_BASE_URL}/schedules/trip/${tripId}`
     );
 
     if (!response.ok) {
@@ -17,7 +17,7 @@ export async function createSchedule(schedule) {
 
     const response = await fetch(
 
-        `${BASE_URL}/schedules`,
+        `${API_BASE_URL}/schedules`,
 
         {
 
@@ -51,7 +51,7 @@ export async function deleteSchedule(
 
     const response = await fetch(
 
-        `${BASE_URL}/schedules/${scheduleId}`,
+        `${API_BASE_URL}/schedules/${scheduleId}`,
 
         {
 
@@ -81,7 +81,7 @@ export async function updateSchedule(
 
     const response = await fetch(
 
-        `${BASE_URL}/schedules/${scheduleId}`,
+        `${API_BASE_URL}/schedules/${scheduleId}`,
 
         {
 
@@ -118,7 +118,7 @@ export async function saveScheduleOrder(
     payload
 ) {
     const response = await fetch(
-        `${BASE_URL}/schedules/trip/${tripId}/reorder`,
+        `${API_BASE_URL}/schedules/trip/${tripId}/reorder`,
         {
             method: "PUT",
             headers: {
