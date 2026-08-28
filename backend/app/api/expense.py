@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 from app.db.database import get_db
 from app.schemas.expense import (
     ExpenseCreate,
+    ExpenseMoveDayRequest,
     ExpenseReorderRequest,
     ExpenseResponse,
     ExpenseUpdate
@@ -23,6 +24,50 @@ from app.services.expense_service import (
 )
 
 router = APIRouter(tags=["Expense"])
+
+
+@router.post(
+    "/expenses/{expense_id}/duplicate",
+    response_model=ExpenseResponse
+)
+def duplicate_expense(
+    expense_id: int,
+    db: Session = Depends(get_db)
+):
+    try:
+        return expense_service.duplicate_expense(db, expense_id)
+
+    except ExpenseNotFoundError as error:
+        raise HTTPException(status_code=404, detail=str(error)) from error
+
+    except ExpenseTripNotFoundError as error:
+        raise HTTPException(status_code=404, detail=str(error)) from error
+
+
+@router.put(
+    "/expenses/{expense_id}/move-day",
+    response_model=ExpenseResponse
+)
+def move_expense_day(
+    expense_id: int,
+    request: ExpenseMoveDayRequest,
+    db: Session = Depends(get_db)
+):
+    try:
+        return expense_service.move_expense_day(
+            db,
+            expense_id,
+            request
+        )
+
+    except ExpenseNotFoundError as error:
+        raise HTTPException(status_code=404, detail=str(error)) from error
+
+    except ExpenseTripNotFoundError as error:
+        raise HTTPException(status_code=404, detail=str(error)) from error
+
+    except ExpenseDateRangeError as error:
+        raise HTTPException(status_code=400, detail=str(error)) from error
 
 
 @router.put(

@@ -2,7 +2,19 @@
 
 현재 Sprint
 
-Sprint 13.2 - Schedule UX Polish 완료
+Sprint 13.3 - Expense UX Polish 완료
+
+---
+
+# Sprint 13.3 완료 항목
+
+- Expense Context Menu 개선
+- Expense Duplicate
+- Expense 다른 날짜 이동
+- 공통 DAY Grid Dialog
+- 자동 선택 및 스크롤
+- Empty State CTA
+- Summary/Settlement 모바일 UX 개선
 
 ---
 
@@ -43,10 +55,9 @@ Sprint 13.2 - Schedule UX Polish 완료
 
 # 다음 작업 우선순위
 
-1. Expense UX 개선
-2. Context Menu (... 메뉴)
-3. Expense Context Menu
-4. AI Recommendation 기반 UX
+1. AI Recommendation UX 설계
+2. AI Proposal 승인 흐름 설계
+3. Expense 모바일 입력 UX 추가 개선
 
 ---
 
@@ -58,7 +69,7 @@ feature/react-router
 
 다음 Commit
 
-feat: improve expense UX
+feat: design AI recommendation UX
 
 ---
 

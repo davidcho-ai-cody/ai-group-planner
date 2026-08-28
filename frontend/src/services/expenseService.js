@@ -117,3 +117,41 @@ export async function saveExpenseOrder(tripId, payload) {
 
     return response.json();
 }
+
+export async function duplicateExpense(expenseId) {
+    const response = await fetch(
+        `${API_BASE_URL}/expenses/${expenseId}/duplicate`,
+        { method: "POST" }
+    );
+
+    if (!response.ok) {
+        throw new Error(await getErrorMessage(
+            response,
+            "Failed to duplicate expense."
+        ));
+    }
+
+    return response.json();
+}
+
+export async function moveExpenseDay(expenseId, dayNo) {
+    const response = await fetch(
+        `${API_BASE_URL}/expenses/${expenseId}/move-day`,
+        {
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ day_no: dayNo })
+        }
+    );
+
+    if (!response.ok) {
+        throw new Error(await getErrorMessage(
+            response,
+            "Failed to move expense."
+        ));
+    }
+
+    return response.json();
+}

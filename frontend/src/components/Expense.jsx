@@ -2,13 +2,16 @@ import { useCallback, useEffect, useState } from "react";
 
 import ConfirmDialog from "./ConfirmDialog";
 import ExpenseDialog from "./ExpenseDialog";
+import ExpenseMoveDayDialog from "./ExpenseMoveDayDialog";
 import ExpenseSection from "./ExpenseSection";
 import ExpenseSettlement from "./ExpenseSettlement";
 import ExpenseSummary from "./ExpenseSummary";
 import {
     createExpense,
     deleteExpense,
+    duplicateExpense,
     getExpenses,
+    moveExpenseDay,
     saveExpenseOrder,
     updateExpense
 } from "@/services/expenseService";
@@ -41,10 +44,16 @@ function Expense({ trip }) {
     const [isDeleting, setIsDeleting] = useState(false);
     const [isReordering, setIsReordering] = useState(false);
     const [defaultExpenseDate, setDefaultExpenseDate] = useState("");
+    const [actionProcessing, setActionProcessing] = useState(false);
+    const [actionError, setActionError] = useState("");
+    const [moveDayDialogOpen, setMoveDayDialogOpen] = useState(false);
+    const [focusRequest, setFocusRequest] = useState(null);
+    const [removingExpenseId, setRemovingExpenseId] = useState(null);
 
     const refreshExpenses = useCallback(async () => {
         const items = await getExpenses(trip.id);
         setExpenses(items);
+        return items;
     }, [trip.id]);
 
     useEffect(() => {
@@ -85,7 +94,6 @@ function Expense({ trip }) {
         if (isSaving) return;
 
         setDialogOpen(false);
-        setSelectedExpense(null);
         setDialogError("");
     }
 
@@ -96,15 +104,20 @@ function Expense({ trip }) {
         setDialogError("");
 
         try {
+            let savedExpense;
+
             if (dialogMode === "create") {
-                await createExpense(trip.id, form);
+                savedExpense = await createExpense(trip.id, form);
             } else {
-                await updateExpense(selectedExpense.id, form);
+                savedExpense = await updateExpense(selectedExpense.id, form);
             }
 
-            await refreshExpenses();
+            const updated = await refreshExpenses();
+
+            setSelectedExpense(
+                updated.find((item) => item.id === savedExpense.id) || savedExpense
+            );
             setDialogOpen(false);
-            setSelectedExpense(null);
         } catch (saveError) {
             console.error(saveError);
             setDialogError(saveError.message);
@@ -126,6 +139,10 @@ function Expense({ trip }) {
         setDeleteError("");
 
         try {
+            setRemovingExpenseId(selectedExpense.id);
+            await new Promise((resolve) => {
+                window.setTimeout(resolve, 160);
+            });
             await deleteExpense(selectedExpense.id);
             await refreshExpenses();
             setDeleteOpen(false);
@@ -134,7 +151,69 @@ function Expense({ trip }) {
             console.error(deleteExpenseError);
             setDeleteError(deleteExpenseError.message);
         } finally {
+            setRemovingExpenseId(null);
             setIsDeleting(false);
+        }
+    }
+
+    async function handleDuplicate(expense) {
+        if (actionProcessing) return;
+
+        setActionProcessing(true);
+        setActionError("");
+
+        try {
+            const duplicated = await duplicateExpense(expense.id);
+            const updated = await getExpenses(trip.id);
+            const selected = updated.find(
+                (item) => item.id === duplicated.id
+            ) || duplicated;
+
+            setExpenses(updated);
+            setSelectedExpense(selected);
+            setDialogMode("edit");
+            setDefaultExpenseDate(selected.expense_date);
+            setDialogError("");
+            setDialogOpen(true);
+        } catch (duplicateError) {
+            console.error(duplicateError);
+            setActionError(duplicateError.message);
+        } finally {
+            setActionProcessing(false);
+        }
+    }
+
+    function openMoveDay(expense) {
+        setSelectedExpense(expense);
+        setActionError("");
+        setMoveDayDialogOpen(true);
+    }
+
+    async function handleMoveDay(day) {
+        if (actionProcessing || !selectedExpense) return;
+
+        setActionProcessing(true);
+        setActionError("");
+
+        try {
+            const moved = await moveExpenseDay(selectedExpense.id, day);
+            const updated = await getExpenses(trip.id);
+            const selected = updated.find(
+                (item) => item.id === moved.id
+            ) || moved;
+
+            setExpenses(updated);
+            setSelectedExpense(selected);
+            setFocusRequest({
+                expenseId: selected.id,
+                requestedAt: Date.now()
+            });
+            setMoveDayDialogOpen(false);
+        } catch (moveError) {
+            console.error(moveError);
+            setActionError(moveError.message);
+        } finally {
+            setActionProcessing(false);
         }
     }
 
@@ -210,16 +289,22 @@ function Expense({ trip }) {
     const totalDays = calculateTripDays(trip.start_date, trip.end_date);
     return (
         <div className="space-y-6">
-            {error && !dialogOpen && !deleteOpen && (
+            {(error || actionError) &&
+                !dialogOpen &&
+                !deleteOpen &&
+                !moveDayDialogOpen && (
                 <div
                     role="alert"
                     className="rounded-lg bg-red-50 p-3 text-sm text-red-700"
                 >
-                    {error}
+                    {error || actionError}
                 </div>
             )}
 
-            <ExpenseSummary summary={summary} />
+            <ExpenseSummary
+                summary={summary}
+                perPersonAmount={settlement.perPersonAmount}
+            />
 
             <ExpenseSettlement settlement={settlement} />
 
@@ -254,9 +339,16 @@ function Expense({ trip }) {
                                 date={date}
                                 items={items}
                                 reorderDisabled={isReordering}
+                                actionDisabled={actionProcessing || isDeleting}
+                                selectedExpense={selectedExpense}
+                                focusRequest={focusRequest}
+                                removingExpenseId={removingExpenseId}
                                 onAdd={openCreate}
                                 onEdit={openEdit}
                                 onDelete={openDelete}
+                                onDuplicate={handleDuplicate}
+                                onMoveDay={openMoveDay}
+                                onSelect={setSelectedExpense}
                                 onReorder={handleReorder}
                             />
                         );
@@ -274,6 +366,21 @@ function Expense({ trip }) {
                 error={dialogError}
                 onClose={closeDialog}
                 onSave={handleSave}
+            />
+
+            <ExpenseMoveDayDialog
+                open={moveDayDialogOpen}
+                trip={trip}
+                expense={selectedExpense}
+                isMoving={actionProcessing}
+                error={actionError}
+                onClose={() => {
+                    if (actionProcessing) return;
+
+                    setMoveDayDialogOpen(false);
+                    setActionError("");
+                }}
+                onMove={handleMoveDay}
             />
 
             <ConfirmDialog

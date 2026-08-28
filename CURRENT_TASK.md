@@ -19,12 +19,13 @@ Sprint 12.5 UX Hotfix 완료
 Sprint 13 Expense Module 구현 완료
 Sprint 13.1 Schedule UX 완료
 Sprint 13.2 Schedule UX Polish 완료
+Sprint 13.3 Expense UX Polish 완료
 
 ---
 
 # 현재 Sprint
 
-Sprint 13.2 - Schedule UX Polish 완료
+Sprint 13.3 - Expense UX Polish 완료
 
 ---
 
@@ -51,7 +52,7 @@ Sprint 13.2 - Schedule UX Polish 완료
 
 # 다음 작업
 
-Expense UX 개선
+AI Recommendation UX 설계
 
 ---
 
@@ -128,6 +129,10 @@ Expense UX 개선
 - Summary 완료
 - Settlement(MVP) 완료
 - Drag & Drop 완료
+- Context Menu 완료
+- Expense Duplicate 완료
+- 다른 날짜 이동 완료
+- 모바일 Summary 및 Settlement UX 개선 완료
 
 ---
 

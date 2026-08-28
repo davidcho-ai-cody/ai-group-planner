@@ -68,7 +68,7 @@ Status: 완료
 - [x] Settlement(MVP)
 - [x] Expense Drag & Drop
 - [x] Environment Configuration Standardization
-- [ ] Expense UX Polish
+- [x] Expense UX Polish
 
 Status: 거의 완료
 
@@ -78,9 +78,9 @@ Status: 거의 완료
 
 - [ ] Expense UX 개선
 - [ ] Context Menu (... 메뉴)
-- [ ] Expense Context Menu actions
+- [x] Expense Context Menu actions
 - [ ] Mobile input polish
-- [ ] Settlement UX polish
+- [x] Settlement UX polish
 
 ---
 

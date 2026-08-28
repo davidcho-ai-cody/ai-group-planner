@@ -178,6 +178,31 @@ DELETE /expenses/{expense_id}
 
 Response: 204 No Content
 
+POST /expenses/{expense_id}/duplicate
+
+Response: duplicated expense appended to the same date
+
+Errors
+
+- 404: Expense or Trip not found
+
+PUT /expenses/{expense_id}/move-day
+
+Request
+
+```json
+{
+  "day_no": 4
+}
+```
+
+Response: expense moved to the selected DAY date
+
+Errors
+
+- 400: DAY is outside the trip date range
+- 404: Expense or Trip not found
+
 PUT /trips/{id}/expenses/reorder
 
 Request

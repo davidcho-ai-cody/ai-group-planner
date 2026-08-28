@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
@@ -5,6 +7,7 @@ from app.models.expense import Expense
 from app.models.trip import Trip
 from app.schemas.expense import (
     ExpenseCreate,
+    ExpenseMoveDayRequest,
     ExpenseReorderRequest,
     ExpenseResponse,
     ExpenseUpdate
@@ -193,6 +196,72 @@ class ExpenseService:
             for expense in ordered_expenses
         ]
 
+    def duplicate_expense(
+        self,
+        db: Session,
+        expense_id: int
+    ) -> ExpenseResponse:
+        source = self._get_expense_or_raise(db, expense_id)
+        self._get_trip_or_raise(db, source.trip_id)
+
+        title_suffix = " (복사본)"
+        duplicate = Expense(
+            trip_id=source.trip_id,
+            schedule_id=source.schedule_id,
+            title=f"{source.title[:100 - len(title_suffix)]}{title_suffix}",
+            amount=source.amount,
+            payer=source.payer,
+            category=source.category,
+            memo=source.memo,
+            expense_date=source.expense_date,
+            sort_order=self._get_next_sort_order(
+                db,
+                source.trip_id,
+                source.expense_date
+            )
+        )
+        db.add(duplicate)
+
+        try:
+            db.commit()
+            db.refresh(duplicate)
+
+        except Exception:
+            db.rollback()
+            raise
+
+        return ExpenseResponse.model_validate(duplicate)
+
+    def move_expense_day(
+        self,
+        db: Session,
+        expense_id: int,
+        request: ExpenseMoveDayRequest
+    ) -> ExpenseResponse:
+        expense = self._get_expense_or_raise(db, expense_id)
+        trip = self._get_trip_or_raise(db, expense.trip_id)
+        target_date = self._get_trip_date_for_day(trip, request.day_no)
+
+        if expense.expense_date == target_date:
+            return ExpenseResponse.model_validate(expense)
+
+        expense.expense_date = target_date
+        expense.sort_order = self._get_next_sort_order(
+            db,
+            expense.trip_id,
+            target_date
+        )
+
+        try:
+            db.commit()
+            db.refresh(expense)
+
+        except Exception:
+            db.rollback()
+            raise
+
+        return ExpenseResponse.model_validate(expense)
+
     def _get_trip_or_raise(
         self,
         db: Session,
@@ -262,6 +331,25 @@ class ExpenseService:
             raise ExpenseDateRangeError(
                 "Expense date must be on or before trip end date."
             )
+
+    def _get_trip_date_for_day(
+        self,
+        trip: Trip,
+        day_no: int
+    ):
+        if not trip.start_date or not trip.end_date:
+            raise ExpenseDateRangeError(
+                "Trip dates are required to move an expense."
+            )
+
+        total_days = (trip.end_date - trip.start_date).days + 1
+
+        if day_no < 1 or day_no > total_days:
+            raise ExpenseDateRangeError(
+                "day_no is outside the trip date range."
+            )
+
+        return trip.start_date + timedelta(days=day_no - 1)
 
 
 expense_service = ExpenseService()

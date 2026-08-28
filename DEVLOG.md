@@ -4,6 +4,17 @@
 
 ## 2026-08-28
 
+### Sprint 13.3 완료 - Expense UX Polish
+
+- Expense Context Menu 액션 순서 및 구분선 개선
+- Expense Duplicate API 및 복제 후 수정 Dialog 자동 오픈
+- Expense Move Day API 및 공통 DAY Grid Dialog 적용
+- Move 성공 후 자동 선택 및 부드러운 스크롤
+- Expense 추가/이동 fade-in, 삭제 fade-out Transition
+- 빈 DAY 지출 추가 CTA 제공
+- 모바일 Summary 5개 지표 카드 개선
+- Settlement 송금 대상 카드 UI 적용
+
 ### Sprint 13.2 완료 - Schedule UX Polish
 
 - Schedule Context Menu 액션 순서 및 구분선 개선

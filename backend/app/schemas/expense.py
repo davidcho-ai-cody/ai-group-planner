@@ -65,6 +65,10 @@ class ExpenseReorderRequest(BaseModel):
     expense_ids: list[int] = Field(min_length=1)
 
 
+class ExpenseMoveDayRequest(BaseModel):
+    day_no: int
+
+
 class ExpenseResponse(BaseModel):
     id: int
     trip_id: int

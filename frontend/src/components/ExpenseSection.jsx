@@ -10,9 +10,16 @@ function ExpenseSection({
     date,
     items,
     reorderDisabled = false,
+    actionDisabled = false,
+    selectedExpense,
+    focusRequest,
+    removingExpenseId,
     onAdd,
     onEdit,
     onDelete,
+    onDuplicate,
+    onMoveDay,
+    onSelect,
     onReorder
 }) {
     const group = String(day);
@@ -65,8 +72,18 @@ function ExpenseSection({
                 </div>
 
                 {items.length === 0 ? (
-                    <div className="rounded-lg border border-dashed p-6 text-center text-muted-foreground">
-                        등록된 지출이 없습니다.
+                    <div className="rounded-lg border border-dashed p-6 text-center">
+                        <p className="text-muted-foreground">
+                            등록된 지출이 없습니다.
+                        </p>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            className="mt-4"
+                            onClick={() => onAdd(date)}
+                        >
+                            + 지출 추가
+                        </Button>
                     </div>
                 ) : (
                     <div className="space-y-3">
@@ -77,8 +94,15 @@ function ExpenseSection({
                                 index={index}
                                 group={group}
                                 reorderDisabled={reorderDisabled}
+                                actionDisabled={actionDisabled}
+                                selected={selectedExpense?.id === expense.id}
+                                focusRequest={focusRequest}
+                                removing={removingExpenseId === expense.id}
                                 onEdit={onEdit}
                                 onDelete={onDelete}
+                                onDuplicate={onDuplicate}
+                                onMoveDay={onMoveDay}
+                                onSelect={onSelect}
                             />
                         ))}
                     </div>

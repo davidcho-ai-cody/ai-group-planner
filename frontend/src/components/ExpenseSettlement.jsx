@@ -52,27 +52,39 @@ function ExpenseSettlement({ settlement }) {
                     </div>
                 </div>
 
-                <div className="space-y-2">
+                <div>
+                    <h3 className="mb-3 font-semibold">
+                        💸 송금 대상
+                    </h3>
+
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     {visibleTransfers.length === 0 ? (
-                        <p className="text-sm text-muted-foreground">
+                        <p className="rounded-xl border border-dashed p-4 text-sm text-muted-foreground sm:col-span-2">
                             정산할 송금 내역이 없습니다.
                         </p>
                     ) : (
                         visibleTransfers.map((transfer) => (
                             <div
                                 key={`${transfer.from}-${transfer.to}-${transfer.amount}`}
-                                className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-gray-50 p-3 text-sm"
+                                className="rounded-xl border bg-white p-4 shadow-sm"
                             >
-                                <span>
-                                    {transfer.from} → {transfer.to}
-                                </span>
-                                <strong>{formatMoney(transfer.amount)}</strong>
+                                <p className="font-bold">
+                                    💸 {transfer.from}
+                                </p>
+                                <p className="my-2 text-sm text-muted-foreground">
+                                    → {transfer.to}
+                                </p>
+                                <p className="text-lg font-bold text-blue-700">
+                                    {formatMoney(transfer.amount)} 송금
+                                </p>
                             </div>
                         ))
                     )}
 
+                    </div>
+
                     {hiddenCount > 0 && (
-                        <p className="text-sm text-muted-foreground">
+                        <p className="mt-3 text-sm text-muted-foreground">
                             외 {hiddenCount}건
                         </p>
                     )}
