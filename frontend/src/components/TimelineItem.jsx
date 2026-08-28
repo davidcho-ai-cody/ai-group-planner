@@ -1,4 +1,7 @@
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { MoreHorizontal } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { useSortable } from "@dnd-kit/react/sortable";
 
 const categoryInfo = {
@@ -42,9 +45,22 @@ function TimelineItem({
 
     selected,
 
-    onClick
+    onClick,
+
+    onEdit,
+
+    onDelete,
+
+    onDuplicate,
+
+    onMoveDay,
+
+    actionDisabled = false
 
 }) {
+
+    const [menuOpen, setMenuOpen] = useState(false);
+    const menuRef = useRef(null);
 
     const sortableType = `schedule-day-${day}`;
 
@@ -66,6 +82,35 @@ function TimelineItem({
             icon: "📍",
             text: schedule.category
         };
+
+    useEffect(() => {
+        if (!menuOpen) return undefined;
+
+        function handlePointerDown(event) {
+            if (!menuRef.current?.contains(event.target)) {
+                setMenuOpen(false);
+            }
+        }
+
+        function handleKeyDown(event) {
+            if (event.key === "Escape") {
+                setMenuOpen(false);
+            }
+        }
+
+        document.addEventListener("pointerdown", handlePointerDown);
+        document.addEventListener("keydown", handleKeyDown);
+
+        return () => {
+            document.removeEventListener("pointerdown", handlePointerDown);
+            document.removeEventListener("keydown", handleKeyDown);
+        };
+    }, [menuOpen]);
+
+    function runMenuAction(action) {
+        setMenuOpen(false);
+        action(schedule);
+    }
 
     return (
 
@@ -217,19 +262,69 @@ function TimelineItem({
 
                     </div>
 
-                    {/* 다음 Sprint에서 메뉴 */}
-
-                    <button
-                        className="
-                            text-gray-400
-                            hover:text-black
-                            text-xl
-                        "
+                    <div
+                        ref={menuRef}
+                        className="relative"
+                        onClick={(event) => event.stopPropagation()}
                     >
+                        <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            disabled={actionDisabled}
+                            aria-label={`${schedule.title} 일정 메뉴`}
+                            aria-expanded={menuOpen}
+                            onClick={() => setMenuOpen((open) => !open)}
+                        >
+                            <MoreHorizontal />
+                        </Button>
 
-                        ⋮
+                        {menuOpen && (
+                            <div className="absolute right-0 top-11 z-20 w-48 rounded-lg border bg-white p-1 text-sm shadow-lg">
+                                <button
+                                    type="button"
+                                    className="block min-h-11 w-full rounded-md px-3 py-2 text-left hover:bg-gray-100"
+                                    onClick={() => runMenuAction(onEdit)}
+                                >
+                                    수정
+                                </button>
+                                <button
+                                    type="button"
+                                    className="block min-h-11 w-full rounded-md px-3 py-2 text-left text-red-600 hover:bg-red-50"
+                                    onClick={() => runMenuAction(onDelete)}
+                                >
+                                    삭제
+                                </button>
 
-                    </button>
+                                <div className="my-1 border-t" />
+
+                                <button
+                                    type="button"
+                                    className="block min-h-11 w-full rounded-md px-3 py-2 text-left hover:bg-gray-100"
+                                    onClick={() => runMenuAction(onDuplicate)}
+                                >
+                                    복제
+                                </button>
+                                <button
+                                    type="button"
+                                    className="block min-h-11 w-full rounded-md px-3 py-2 text-left hover:bg-gray-100"
+                                    onClick={() => runMenuAction(onMoveDay)}
+                                >
+                                    다른 날짜로 이동
+                                </button>
+
+                                <div className="my-1 border-t" />
+
+                                <button
+                                    type="button"
+                                    disabled
+                                    className="block min-h-11 w-full rounded-md px-3 py-2 text-left text-gray-400"
+                                >
+                                    AI 일정 분석
+                                </button>
+                            </div>
+                        )}
+                    </div>
 
                 </div>
 

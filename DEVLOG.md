@@ -2,6 +2,18 @@
 
 ---
 
+## 2026-08-28
+
+### Sprint 13.1 완료 - Schedule UX
+
+- Schedule Context Menu 수정/삭제 연결
+- Schedule Duplicate API 및 UI 연결
+- 복제 일정의 같은 DAY 마지막 순서 배치
+- Schedule Move Day API 및 DAY 선택 Dialog 구현
+- 이동 시 시작/종료 시간 유지 및 날짜 자동 변경
+- Trip 범위 밖 DAY 요청 400 처리
+- 모바일 DAY 버튼 Grid 및 메뉴 바깥 클릭/Escape 닫기 지원
+
 ## 2026-08-27
 
 ### Sprint 10 완료 - Schedule

@@ -10,10 +10,13 @@ from sqlalchemy.orm import Session
 from app.db.database import get_db
 from app.schemas.schedule import (
     ScheduleCreate,
+    ScheduleMoveDayRequest,
     ScheduleReorderRequest,
     ScheduleResponse
 )
 from app.services.schedule_service import (
+    ScheduleDayRangeError,
+    ScheduleNotFoundError,
     ScheduleReorderError,
     TripNotFoundError,
     schedule_service
@@ -81,6 +84,49 @@ def reorder_schedules(
             detail=str(error)
         ) from error
 
+
+@router.post(
+    "/{schedule_id}/duplicate",
+    response_model=ScheduleResponse
+)
+def duplicate_schedule(
+    schedule_id: int,
+    db: Session = Depends(get_db)
+):
+    try:
+        return schedule_service.duplicate_schedule(db, schedule_id)
+
+    except ScheduleNotFoundError as error:
+        raise HTTPException(status_code=404, detail=str(error)) from error
+
+    except TripNotFoundError as error:
+        raise HTTPException(status_code=404, detail=str(error)) from error
+
+
+@router.put(
+    "/{schedule_id}/move-day",
+    response_model=ScheduleResponse
+)
+def move_schedule_day(
+    schedule_id: int,
+    request: ScheduleMoveDayRequest,
+    db: Session = Depends(get_db)
+):
+    try:
+        return schedule_service.move_schedule_day(
+            db,
+            schedule_id,
+            request
+        )
+
+    except ScheduleNotFoundError as error:
+        raise HTTPException(status_code=404, detail=str(error)) from error
+
+    except TripNotFoundError as error:
+        raise HTTPException(status_code=404, detail=str(error)) from error
+
+    except ScheduleDayRangeError as error:
+        raise HTTPException(status_code=400, detail=str(error)) from error
 
 @router.delete(
     "/{schedule_id}"

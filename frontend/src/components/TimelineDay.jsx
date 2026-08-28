@@ -15,7 +15,17 @@ function TimelineDay({
 
     onAddSchedule,
 
-    reorderDisabled
+    onEditSchedule,
+
+    onDeleteSchedule,
+
+    onDuplicateSchedule,
+
+    onMoveSchedule,
+
+    reorderDisabled,
+
+    actionDisabled
 
 }) {
 
@@ -118,6 +128,16 @@ function TimelineDay({
                             selected={selectedSchedule?.id === schedule.id}
 
                             onClick={() => onSelectSchedule(schedule)}
+
+                            onEdit={onEditSchedule}
+
+                            onDelete={onDeleteSchedule}
+
+                            onDuplicate={onDuplicateSchedule}
+
+                            onMoveDay={onMoveSchedule}
+
+                            actionDisabled={actionDisabled}
 
                         />
 

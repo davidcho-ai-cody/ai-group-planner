@@ -2,7 +2,17 @@
 
 현재 Sprint
 
-Sprint 13 - Expense Module 마무리
+Sprint 13.1 - Schedule UX 완료
+
+---
+
+# Sprint 13.1 완료 항목
+
+- Schedule Context Menu
+- Schedule Duplicate
+- Schedule 다른 날짜 이동
+- 모바일 DAY 선택 Grid
+- Schedule Move Day Backend Validation
 
 ---
 
@@ -25,10 +35,8 @@ Sprint 13 - Expense Module 마무리
 
 1. Expense UX 개선
 2. Context Menu (... 메뉴)
-3. Schedule 다른 날짜 이동
-4. Schedule 복제
-5. Expense Context Menu
-6. AI Recommendation 기반 UX
+3. Expense Context Menu
+4. AI Recommendation 기반 UX
 
 ---
 
@@ -40,7 +48,7 @@ feature/react-router
 
 다음 Commit
 
-feat: complete expense module and standardize environment config
+feat: improve expense UX
 
 ---
 

@@ -17,9 +17,13 @@ import {
 
     createSchedule,
 
+    duplicateSchedule,
+
     updateSchedule,
 
     deleteSchedule,
+
+    moveScheduleDay,
 
     saveScheduleOrder
 
@@ -39,6 +43,7 @@ import Timeline from "../components/Timeline";
 import Expense from "../components/Expense";
 import AiHistory from "../components/AiHistory";
 import ScheduleDialog from "../components/ScheduleDialog";
+import ScheduleMoveDayDialog from "../components/ScheduleMoveDayDialog";
 import ScheduleToolbar from "../components/ScheduleToolbar";
 import ConfirmDialog from "../components/ConfirmDialog";
 import TripDialog from "../components/TripDialog";
@@ -84,6 +89,9 @@ function TripDetailPage() {
     const [confirmOpen, setConfirmOpen] = useState(false);
     const [dialogMode, setDialogMode] = useState("create");
     const [scheduleSaveError, setScheduleSaveError] = useState("");
+    const [scheduleActionError, setScheduleActionError] = useState("");
+    const [scheduleActionProcessing, setScheduleActionProcessing] = useState(false);
+    const [moveDayDialogOpen, setMoveDayDialogOpen] = useState(false);
     const [isReordering, setIsReordering] = useState(false);
     const [tripDialogOpen, setTripDialogOpen] = useState(false);
     const [isTripSaving, setIsTripSaving] = useState(false);
@@ -455,6 +463,70 @@ function TripDetailPage() {
 
     }
 
+    function openScheduleEdit(schedule) {
+        setSelectedSchedule(schedule);
+        setDialogMode("edit");
+        setScheduleSaveError("");
+        setOpenDialog(true);
+    }
+
+    function openScheduleDelete(schedule) {
+        setSelectedSchedule(schedule);
+        setScheduleActionError("");
+        setConfirmOpen(true);
+    }
+
+    async function handleScheduleDuplicate(schedule) {
+        if (scheduleActionProcessing) return;
+
+        setScheduleActionProcessing(true);
+        setScheduleActionError("");
+
+        try {
+            const duplicated = await duplicateSchedule(schedule.id);
+            const updated = await getSchedules(id);
+
+            setSchedules(updated);
+            setSelectedSchedule(
+                updated.find((item) => item.id === duplicated.id) || duplicated
+            );
+        } catch (error) {
+            console.error(error);
+            setScheduleActionError(error.message);
+        } finally {
+            setScheduleActionProcessing(false);
+        }
+    }
+
+    function openScheduleMove(schedule) {
+        setSelectedSchedule(schedule);
+        setScheduleActionError("");
+        setMoveDayDialogOpen(true);
+    }
+
+    async function handleScheduleMove(day) {
+        if (scheduleActionProcessing || !selectedSchedule) return;
+
+        setScheduleActionProcessing(true);
+        setScheduleActionError("");
+
+        try {
+            const moved = await moveScheduleDay(selectedSchedule.id, day);
+            const updated = await getSchedules(id);
+
+            setSchedules(updated);
+            setSelectedSchedule(
+                updated.find((item) => item.id === moved.id) || moved
+            );
+            setMoveDayDialogOpen(false);
+        } catch (error) {
+            console.error(error);
+            setScheduleActionError(error.message);
+        } finally {
+            setScheduleActionProcessing(false);
+        }
+    }
+
     useEffect(() => {
 
         async function fetchData() {
@@ -600,6 +672,15 @@ function TripDetailPage() {
 
                     <>
 
+                        {scheduleActionError && !moveDayDialogOpen && !confirmOpen && (
+                            <div
+                                role="alert"
+                                className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-700"
+                            >
+                                {scheduleActionError}
+                            </div>
+                        )}
+
                         <ScheduleToolbar
 
                             selectedSchedule={selectedSchedule}
@@ -622,17 +703,15 @@ function TripDetailPage() {
 
                                 if (!selectedSchedule) return;
 
-                                setDialogMode("edit");
-
-                                setScheduleSaveError("");
-
-                                setOpenDialog(true);
+                                openScheduleEdit(selectedSchedule);
 
                             }}
 
                             onDelete={() => {
 
-                                setConfirmOpen(true);
+                                if (!selectedSchedule) return;
+
+                                openScheduleDelete(selectedSchedule);
 
                             }}
 
@@ -671,6 +750,16 @@ function TripDetailPage() {
                                 setOpenDialog(true);
 
                             }}
+
+                            onEditSchedule={openScheduleEdit}
+
+                            onDeleteSchedule={openScheduleDelete}
+
+                            onDuplicateSchedule={handleScheduleDuplicate}
+
+                            onMoveSchedule={openScheduleMove}
+
+                            actionDisabled={scheduleActionProcessing}
 
                         />
 
@@ -868,6 +957,21 @@ function TripDetailPage() {
 
             />
 
+            <ScheduleMoveDayDialog
+                open={moveDayDialogOpen}
+                trip={trip}
+                schedule={selectedSchedule}
+                isMoving={scheduleActionProcessing}
+                error={scheduleActionError}
+                onClose={() => {
+                    if (scheduleActionProcessing) return;
+
+                    setMoveDayDialogOpen(false);
+                    setScheduleActionError("");
+                }}
+                onMove={handleScheduleMove}
+            />
+
             <ConfirmDialog
 
                 open={confirmOpen}
@@ -880,13 +984,27 @@ function TripDetailPage() {
                         : ""
                 }
 
+                isProcessing={scheduleActionProcessing}
+
+                error={scheduleActionError}
+
                 onCancel={() => {
 
+                    if (scheduleActionProcessing) return;
+
                     setConfirmOpen(false);
+
+                    setScheduleActionError("");
 
                 }}
 
                 onConfirm={async () => {
+
+                    if (scheduleActionProcessing || !selectedSchedule) return;
+
+                    setScheduleActionProcessing(true);
+
+                    setScheduleActionError("");
 
                     try {
 
@@ -908,6 +1026,12 @@ function TripDetailPage() {
                     catch (error) {
 
                         console.error(error);
+
+                        setScheduleActionError(error.message);
+
+                    } finally {
+
+                        setScheduleActionProcessing(false);
 
                     }
 

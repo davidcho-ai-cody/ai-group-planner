@@ -1,5 +1,13 @@
 import { API_BASE_URL } from "./apiConfig";
 
+async function getErrorMessage(response, fallbackMessage) {
+    const body = await response.json().catch(() => null);
+
+    return typeof body?.detail === "string"
+        ? body.detail
+        : fallbackMessage;
+}
+
 export async function getSchedules(tripId) {
 
     const response = await fetch(
@@ -130,6 +138,44 @@ export async function saveScheduleOrder(
 
     if (!response.ok) {
         throw new Error("Failed to save schedule order.");
+    }
+
+    return response.json();
+}
+
+export async function duplicateSchedule(scheduleId) {
+    const response = await fetch(
+        `${API_BASE_URL}/schedules/${scheduleId}/duplicate`,
+        { method: "POST" }
+    );
+
+    if (!response.ok) {
+        throw new Error(await getErrorMessage(
+            response,
+            "Failed to duplicate schedule."
+        ));
+    }
+
+    return response.json();
+}
+
+export async function moveScheduleDay(scheduleId, dayNo) {
+    const response = await fetch(
+        `${API_BASE_URL}/schedules/${scheduleId}/move-day`,
+        {
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ day_no: dayNo })
+        }
+    );
+
+    if (!response.ok) {
+        throw new Error(await getErrorMessage(
+            response,
+            "Failed to move schedule."
+        ));
     }
 
     return response.json();

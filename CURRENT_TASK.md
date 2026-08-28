@@ -17,13 +17,13 @@ Status
 Sprint 12 완료
 Sprint 12.5 UX Hotfix 완료
 Sprint 13 Expense Module 구현 완료
-Sprint 13 마무리 진행 중
+Sprint 13.1 Schedule UX 완료
 
 ---
 
 # 현재 Sprint
 
-Sprint 13 - Expense Module 마무리
+Sprint 13.1 - Schedule UX 완료
 
 ---
 
@@ -107,6 +107,9 @@ Expense UX 개선
 - Drag & Drop 완료
 - DAY 기준 날짜 기본값 UX 개선 완료
 - Frontend Validation 완료
+- Context Menu 완료
+- Schedule Duplicate 완료
+- 다른 날짜 이동 완료
 
 ## Preparation
 

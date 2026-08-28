@@ -29,6 +29,11 @@ class ScheduleReorderRequest(BaseModel):
     schedule_ids: list[int] = Field(min_length=1)
 
 
+class ScheduleMoveDayRequest(BaseModel):
+
+    day_no: int
+
+
 class ScheduleResponse(BaseModel):
 
     id: int

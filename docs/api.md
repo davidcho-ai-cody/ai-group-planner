@@ -91,6 +91,31 @@ DELETE /schedules/{id}
 
 PUT /schedules/trip/{id}/reorder
 
+POST /schedules/{schedule_id}/duplicate
+
+Response: duplicated schedule appended to the same DAY
+
+Errors
+
+- 404: Schedule or Trip not found
+
+PUT /schedules/{schedule_id}/move-day
+
+Request
+
+```json
+{
+  "day_no": 4
+}
+```
+
+Response: schedule moved to the target DAY with its time preserved
+
+Errors
+
+- 400: DAY is outside the trip date range
+- 404: Schedule or Trip not found
+
 ---
 
 ## Preparation

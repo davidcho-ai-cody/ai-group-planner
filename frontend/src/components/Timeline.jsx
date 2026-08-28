@@ -24,8 +24,13 @@ function Timeline({
     selectedSchedule,
     onSelectSchedule,
     onAddSchedule,
+    onEditSchedule,
+    onDeleteSchedule,
+    onDuplicateSchedule,
+    onMoveSchedule,
     onReorderSchedule,
-    reorderDisabled
+    reorderDisabled,
+    actionDisabled
 }) {
 
     const grouped = groupSchedulesByDay(schedules);
@@ -114,7 +119,17 @@ function Timeline({
 
                         onAddSchedule={onAddSchedule}
 
+                        onEditSchedule={onEditSchedule}
+
+                        onDeleteSchedule={onDeleteSchedule}
+
+                        onDuplicateSchedule={onDuplicateSchedule}
+
+                        onMoveSchedule={onMoveSchedule}
+
                         reorderDisabled={reorderDisabled}
+
+                        actionDisabled={actionDisabled}
 
                     />
 

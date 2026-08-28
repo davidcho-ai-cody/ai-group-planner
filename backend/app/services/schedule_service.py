@@ -1,9 +1,13 @@
+from datetime import datetime, timedelta
+
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.models.schedule import Schedule
 from app.models.trip import Trip
 from app.schemas.schedule import (
     ScheduleCreate,
+    ScheduleMoveDayRequest,
     ScheduleReorderRequest,
     ScheduleResponse
 )
@@ -14,6 +18,14 @@ class TripNotFoundError(ValueError):
 
 
 class ScheduleReorderError(ValueError):
+    pass
+
+
+class ScheduleNotFoundError(ValueError):
+    pass
+
+
+class ScheduleDayRangeError(ValueError):
     pass
 
 
@@ -134,6 +146,83 @@ class ScheduleService:
             for schedule in ordered_schedules
         ]
 
+    def duplicate_schedule(
+        self,
+        db: Session,
+        schedule_id: int
+    ) -> ScheduleResponse:
+        source = self._get_schedule_or_raise(db, schedule_id)
+        self._get_trip_or_raise(db, source.trip_id)
+
+        title_suffix = " (복사본)"
+        duplicate = Schedule(
+            trip_id=source.trip_id,
+            day_no=source.day_no,
+            sort_order=self._get_next_sort_order(
+                db,
+                source.trip_id,
+                source.day_no
+            ),
+            category=source.category,
+            title=f"{source.title[:100 - len(title_suffix)]}{title_suffix}",
+            content=source.content,
+            location=source.location,
+            start_time=source.start_time,
+            end_time=source.end_time,
+            memo=source.memo,
+            is_completed=False
+        )
+        db.add(duplicate)
+
+        try:
+            db.commit()
+            db.refresh(duplicate)
+
+        except Exception:
+            db.rollback()
+            raise
+
+        return ScheduleResponse.model_validate(duplicate)
+
+    def move_schedule_day(
+        self,
+        db: Session,
+        schedule_id: int,
+        request: ScheduleMoveDayRequest
+    ) -> ScheduleResponse:
+        schedule = self._get_schedule_or_raise(db, schedule_id)
+        trip = self._get_trip_or_raise(db, schedule.trip_id)
+        self._validate_day_in_trip(trip, request.day_no)
+
+        if schedule.day_no == request.day_no:
+            return ScheduleResponse.model_validate(schedule)
+
+        target_date = trip.start_date + timedelta(days=request.day_no - 1)
+        schedule.day_no = request.day_no
+        schedule.sort_order = self._get_next_sort_order(
+            db,
+            schedule.trip_id,
+            request.day_no
+        )
+        schedule.start_time = self._replace_date(
+            schedule.start_time,
+            target_date
+        )
+        schedule.end_time = self._replace_date(
+            schedule.end_time,
+            target_date
+        )
+
+        try:
+            db.commit()
+            db.refresh(schedule)
+
+        except Exception:
+            db.rollback()
+            raise
+
+        return ScheduleResponse.model_validate(schedule)
+
     def delete_schedule(
         self,
         db: Session,
@@ -201,6 +290,82 @@ class ScheduleService:
         db.refresh(schedule)
 
         return ScheduleResponse.model_validate(schedule)
+
+    def _get_schedule_or_raise(
+        self,
+        db: Session,
+        schedule_id: int
+    ) -> Schedule:
+        schedule = (
+            db.query(Schedule)
+            .filter(Schedule.id == schedule_id)
+            .first()
+        )
+
+        if not schedule:
+            raise ScheduleNotFoundError("Schedule not found.")
+
+        return schedule
+
+    def _get_trip_or_raise(
+        self,
+        db: Session,
+        trip_id: int
+    ) -> Trip:
+        trip = (
+            db.query(Trip)
+            .filter(Trip.id == trip_id)
+            .first()
+        )
+
+        if not trip:
+            raise TripNotFoundError("Trip not found.")
+
+        return trip
+
+    def _validate_day_in_trip(
+        self,
+        trip: Trip,
+        day_no: int
+    ) -> None:
+        if not trip.start_date or not trip.end_date:
+            raise ScheduleDayRangeError(
+                "Trip dates are required to move a schedule."
+            )
+
+        total_days = (trip.end_date - trip.start_date).days + 1
+
+        if day_no < 1 or day_no > total_days:
+            raise ScheduleDayRangeError(
+                "day_no is outside the trip date range."
+            )
+
+    def _get_next_sort_order(
+        self,
+        db: Session,
+        trip_id: int,
+        day_no: int
+    ) -> int:
+        max_sort_order = (
+            db.query(func.max(Schedule.sort_order))
+            .filter(
+                Schedule.trip_id == trip_id,
+                Schedule.day_no == day_no
+            )
+            .scalar()
+        )
+
+        return (max_sort_order or 0) + 1
+
+    def _replace_date(
+        self,
+        value: datetime | None,
+        target_date
+    ) -> datetime | None:
+        if value is None:
+            return None
+
+        return datetime.combine(target_date, value.timetz())
 
 
 schedule_service = ScheduleService()
