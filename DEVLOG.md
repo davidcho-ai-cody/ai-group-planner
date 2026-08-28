@@ -4,6 +4,14 @@
 
 ## 2026-08-28
 
+### Sprint 13.2 완료 - Schedule UX Polish
+
+- Schedule Context Menu 액션 순서 및 구분선 개선
+- Duplicate 성공 후 복제본 자동 선택 및 수정 Dialog 오픈
+- Move Day 성공 후 이동 카드 자동 선택 및 부드러운 스크롤
+- Timeline 추가/이동 fade-in, 삭제 fade-out Transition
+- 빈 DAY에 일정 추가 CTA 제공
+
 ### Sprint 13.1 완료 - Schedule UX
 
 - Schedule Context Menu 수정/삭제 연결

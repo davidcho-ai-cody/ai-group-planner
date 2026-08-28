@@ -55,12 +55,17 @@ function TimelineItem({
 
     onMoveDay,
 
-    actionDisabled = false
+    actionDisabled = false,
+
+    focusRequest,
+
+    removing = false
 
 }) {
 
     const [menuOpen, setMenuOpen] = useState(false);
     const menuRef = useRef(null);
+    const itemRef = useRef(null);
 
     const sortableType = `schedule-day-${day}`;
 
@@ -112,10 +117,29 @@ function TimelineItem({
         action(schedule);
     }
 
+    function setItemRef(node) {
+        itemRef.current = node;
+
+        if (typeof ref === "function") {
+            ref(node);
+        } else if (ref) {
+            ref.current = node;
+        }
+    }
+
+    useEffect(() => {
+        if (focusRequest?.scheduleId !== schedule.id) return;
+
+        itemRef.current?.scrollIntoView({
+            behavior: "smooth",
+            block: "center"
+        });
+    }, [focusRequest, schedule.id]);
+
     return (
 
         <div
-            ref={ref}
+            ref={setItemRef}
             onClick={onClick}
             className={`
                 relative
@@ -124,12 +148,18 @@ function TimelineItem({
                 cursor-pointer
                 rounded-xl
                 transition-all
+                animate-in
+                fade-in
+                slide-in-from-bottom-1
+                duration-200
+                motion-reduce:animate-none
                 ${isDragSource
                     ? "z-10 opacity-70 shadow-lg"
                     : ""}
                 ${selected
                     ? "ring-2 ring-blue-500 bg-blue-50"
                     : "hover:bg-slate-50"}
+                ${removing ? "-translate-y-1 opacity-0" : ""}
             `}
         >
 
@@ -290,16 +320,6 @@ function TimelineItem({
                                 </button>
                                 <button
                                     type="button"
-                                    className="block min-h-11 w-full rounded-md px-3 py-2 text-left text-red-600 hover:bg-red-50"
-                                    onClick={() => runMenuAction(onDelete)}
-                                >
-                                    삭제
-                                </button>
-
-                                <div className="my-1 border-t" />
-
-                                <button
-                                    type="button"
                                     className="block min-h-11 w-full rounded-md px-3 py-2 text-left hover:bg-gray-100"
                                     onClick={() => runMenuAction(onDuplicate)}
                                 >
@@ -311,6 +331,16 @@ function TimelineItem({
                                     onClick={() => runMenuAction(onMoveDay)}
                                 >
                                     다른 날짜로 이동
+                                </button>
+
+                                <div className="my-1 border-t" />
+
+                                <button
+                                    type="button"
+                                    className="block min-h-11 w-full rounded-md px-3 py-2 text-left text-red-600 hover:bg-red-50"
+                                    onClick={() => runMenuAction(onDelete)}
+                                >
+                                    삭제
                                 </button>
 
                                 <div className="my-1 border-t" />

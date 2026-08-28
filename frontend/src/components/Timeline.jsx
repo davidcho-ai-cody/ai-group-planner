@@ -30,7 +30,9 @@ function Timeline({
     onMoveSchedule,
     onReorderSchedule,
     reorderDisabled,
-    actionDisabled
+    actionDisabled,
+    focusRequest,
+    removingScheduleId
 }) {
 
     const grouped = groupSchedulesByDay(schedules);
@@ -130,6 +132,10 @@ function Timeline({
                         reorderDisabled={reorderDisabled}
 
                         actionDisabled={actionDisabled}
+
+                        focusRequest={focusRequest}
+
+                        removingScheduleId={removingScheduleId}
 
                     />
 

@@ -18,12 +18,13 @@ Sprint 12 완료
 Sprint 12.5 UX Hotfix 완료
 Sprint 13 Expense Module 구현 완료
 Sprint 13.1 Schedule UX 완료
+Sprint 13.2 Schedule UX Polish 완료
 
 ---
 
 # 현재 Sprint
 
-Sprint 13.1 - Schedule UX 완료
+Sprint 13.2 - Schedule UX Polish 완료
 
 ---
 
@@ -110,6 +111,9 @@ Expense UX 개선
 - Context Menu 완료
 - Schedule Duplicate 완료
 - 다른 날짜 이동 완료
+- Duplicate 후 수정 Dialog 자동 연결 완료
+- Move Day 결과 자동 선택 및 스크롤 완료
+- Timeline Transition 및 Empty State CTA 완료
 
 ## Preparation
 

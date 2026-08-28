@@ -1,4 +1,5 @@
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import TimelineItem from "./TimelineItem";
 
 function TimelineDay({
@@ -25,7 +26,11 @@ function TimelineDay({
 
     reorderDisabled,
 
-    actionDisabled
+    actionDisabled,
+
+    focusRequest,
+
+    removingScheduleId
 
 }) {
 
@@ -88,19 +93,18 @@ function TimelineDay({
 
                 (
 
-                    <div
-                        className="
-                            rounded-lg
-                            border
-                            border-dashed
-                            p-6
-                            text-center
-                            text-muted-foreground
-                        "
-                    >
-
-                        등록된 일정이 없습니다.
-
+                    <div className="rounded-lg border border-dashed p-6 text-center">
+                        <p className="text-muted-foreground">
+                            등록된 일정이 없습니다.
+                        </p>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            className="mt-4"
+                            onClick={() => onAddSchedule(day)}
+                        >
+                            + 일정 추가
+                        </Button>
                     </div>
 
                 )
@@ -138,6 +142,10 @@ function TimelineDay({
                             onMoveDay={onMoveSchedule}
 
                             actionDisabled={actionDisabled}
+
+                            focusRequest={focusRequest}
+
+                            removing={removingScheduleId === schedule.id}
 
                         />
 

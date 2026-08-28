@@ -2,7 +2,7 @@
 
 현재 Sprint
 
-Sprint 13.1 - Schedule UX 완료
+Sprint 13.2 - Schedule UX Polish 완료
 
 ---
 
@@ -13,6 +13,16 @@ Sprint 13.1 - Schedule UX 완료
 - Schedule 다른 날짜 이동
 - 모바일 DAY 선택 Grid
 - Schedule Move Day Backend Validation
+
+---
+
+# Sprint 13.2 완료 항목
+
+- Schedule Context Menu 순서 개선
+- Duplicate 후 수정 Dialog 자동 오픈
+- Move Day 결과 자동 선택 및 스크롤
+- Timeline Transition
+- 빈 DAY 일정 추가 CTA
 
 ---
 

@@ -92,6 +92,8 @@ function TripDetailPage() {
     const [scheduleActionError, setScheduleActionError] = useState("");
     const [scheduleActionProcessing, setScheduleActionProcessing] = useState(false);
     const [moveDayDialogOpen, setMoveDayDialogOpen] = useState(false);
+    const [scheduleFocusRequest, setScheduleFocusRequest] = useState(null);
+    const [removingScheduleId, setRemovingScheduleId] = useState(null);
     const [isReordering, setIsReordering] = useState(false);
     const [tripDialogOpen, setTripDialogOpen] = useState(false);
     const [isTripSaving, setIsTripSaving] = useState(false);
@@ -490,6 +492,10 @@ function TripDetailPage() {
             setSelectedSchedule(
                 updated.find((item) => item.id === duplicated.id) || duplicated
             );
+            setSelectedDay(duplicated.day_no);
+            setDialogMode("edit");
+            setScheduleSaveError("");
+            setOpenDialog(true);
         } catch (error) {
             console.error(error);
             setScheduleActionError(error.message);
@@ -518,6 +524,10 @@ function TripDetailPage() {
             setSelectedSchedule(
                 updated.find((item) => item.id === moved.id) || moved
             );
+            setScheduleFocusRequest({
+                scheduleId: moved.id,
+                requestedAt: Date.now()
+            });
             setMoveDayDialogOpen(false);
         } catch (error) {
             console.error(error);
@@ -760,6 +770,10 @@ function TripDetailPage() {
                             onMoveSchedule={openScheduleMove}
 
                             actionDisabled={scheduleActionProcessing}
+
+                            focusRequest={scheduleFocusRequest}
+
+                            removingScheduleId={removingScheduleId}
 
                         />
 
@@ -1008,6 +1022,12 @@ function TripDetailPage() {
 
                     try {
 
+                        setRemovingScheduleId(selectedSchedule.id);
+
+                        await new Promise((resolve) => {
+                            window.setTimeout(resolve, 160);
+                        });
+
                         await deleteSchedule(
                             selectedSchedule.id
                         );
@@ -1030,6 +1050,8 @@ function TripDetailPage() {
                         setScheduleActionError(error.message);
 
                     } finally {
+
+                        setRemovingScheduleId(null);
 
                         setScheduleActionProcessing(false);
 
