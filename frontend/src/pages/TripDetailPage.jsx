@@ -50,6 +50,7 @@ import TripDialog from "../components/TripDialog";
 import PreparationDialog from "../components/PreparationDialog";
 import PreparationProgress from "../components/PreparationProgress";
 import PreparationSection from "../components/PreparationSection";
+import AIProposalDialog from "../components/AIProposalDialog";
 
 import {
     buildReorderPayload,
@@ -116,6 +117,7 @@ function TripDetailPage() {
     const [templateConfirmOpen, setTemplateConfirmOpen] = useState(false);
     const [templateApplying, setTemplateApplying] = useState(false);
     const [templateError, setTemplateError] = useState("");
+    const [aiProposalDialogOpen, setAiProposalDialogOpen] = useState(false);
 
     const refreshPreparationItems = useCallback(async () => {
         const items = await getPreparationItems(id);
@@ -725,11 +727,7 @@ function TripDetailPage() {
 
                             }}
 
-                            onAi={() => {
-
-                                console.log("AI");
-
-                            }}
+                            onAi={() => setAiProposalDialogOpen(true)}
 
                         />
 
@@ -874,6 +872,12 @@ function TripDetailPage() {
             </div>
 
             {/* 일정 추가 팝업 */}
+
+            <AIProposalDialog
+                open={aiProposalDialogOpen}
+                tripId={id}
+                onClose={() => setAiProposalDialogOpen(false)}
+            />
 
             <ScheduleDialog
 

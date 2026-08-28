@@ -9,6 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.preparation import router as preparation_router
 from app.api.expense import router as expense_router
+from app.api.ai import router as ai_router
 from app.api.trip import router as trip_router
 from app.api.schedule import router as schedule_router
 
@@ -69,6 +70,7 @@ app.include_router(trip_router)
 app.include_router(schedule_router)
 app.include_router(preparation_router)
 app.include_router(expense_router)
+app.include_router(ai_router)
 
 @app.get("/")
 def root():

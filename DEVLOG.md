@@ -1,128 +1,88 @@
-# DEVLOG
+# Development Log
 
----
+기준일: 2026-08-28
+현재 브랜치: `feature/react-router`
 
-## 2026-08-28
+## Sprint 10 — Schedule Timeline
 
-### Sprint 13.3 완료 - Expense UX Polish
+- Schedule CRUD와 날짜별 Timeline UI를 구성했다.
+- dnd-kit 기반 같은 DAY 내부 Drag & Drop, reorder API, 낙관적 업데이트와 rollback을 구현했다.
+- 정렬 계산을 공통 순수 함수로 분리했다.
 
-- Expense Context Menu 액션 순서 및 구분선 개선
-- Expense Duplicate API 및 복제 후 수정 Dialog 자동 오픈
-- Expense Move Day API 및 공통 DAY Grid Dialog 적용
-- Move 성공 후 자동 선택 및 부드러운 스크롤
-- Expense 추가/이동 fade-in, 삭제 fade-out Transition
-- 빈 DAY 지출 추가 CTA 제공
-- 모바일 Summary 5개 지표 카드 개선
-- Settlement 송금 대상 카드 UI 적용
+## Sprint 11 — Trip CRUD
 
-### Sprint 13.2 완료 - Schedule UX Polish
+- Trip 생성·조회·수정·삭제를 완성하고 TripForm/TripDialog를 생성·수정에 재사용했다.
+- 여행 기간 축소 시 범위를 벗어나는 Schedule이 있으면 409로 거부한다.
+- Trip 삭제는 Application Service에서 Schedule, PreparationItem, Expense, Trip을 한 트랜잭션으로 삭제한다.
 
-- Schedule Context Menu 액션 순서 및 구분선 개선
-- Duplicate 성공 후 복제본 자동 선택 및 수정 Dialog 오픈
-- Move Day 성공 후 이동 카드 자동 선택 및 부드러운 스크롤
-- Timeline 추가/이동 fade-in, 삭제 fade-out Transition
-- 빈 DAY에 일정 추가 CTA 제공
+## Sprint 12 — Preparation
 
-### Sprint 13.1 완료 - Schedule UX
+- TODO/PACKING을 단일 PreparationItem 모델로 관리하는 CRUD와 Alembic migration을 추가했다.
+- 체크 변경 전용 API, 진행률, 기본 Template, 같은 type 내부 Drag & Drop과 reorder API를 구현했다.
+- 중복 Template title은 건너뛰고 생성 후 목록을 한 번만 갱신한다.
 
-- Schedule Context Menu 수정/삭제 연결
-- Schedule Duplicate API 및 UI 연결
-- 복제 일정의 같은 DAY 마지막 순서 배치
-- Schedule Move Day API 및 DAY 선택 Dialog 구현
-- 이동 시 시작/종료 시간 유지 및 날짜 자동 변경
-- Trip 범위 밖 DAY 요청 400 처리
-- 모바일 DAY 버튼 Grid 및 메뉴 바깥 클릭/Escape 닫기 지원
+## Sprint 12.5 — Schedule 안정화
 
-## 2026-08-27
+- Trip 기간과 Schedule DAY/날짜의 정합성을 보강했다.
+- 일정 입력 기본값과 날짜 표시 UX를 정리했다.
 
-### Sprint 10 완료 - Schedule
+## Sprint 13 — Expense MVP
 
-- TimelineDay 분리
-- dateUtils 생성
-- Schedule CRUD 완료
-- 일정 수정 기능
-- 일정 삭제 기능
-- 같은 날짜 내 일정 Drag & Drop
-- 일정 순서 저장 및 실패 시 Rollback
-- Schedule Reorder API 완료
+- Expense 모델·Schema·Service·Router·migration과 Frontend CRUD를 구현했다.
+- 날짜별 정렬/Drag & Drop, Summary, Settlement MVP를 추가했다.
+- Frontend API URL과 Backend CORS를 환경변수로 표준화했다.
 
-### Sprint 11 완료 - Trip
+## Sprint 13.1 — Schedule Context Actions
 
-- Trip 생성 기능
-- Trip 수정 기능
-- Trip 삭제 기능
-- 생성/수정 TripForm 및 TripDialog 재사용
-- Application Service 기반 Schedule 및 Trip 트랜잭션 삭제
-- Trip 삭제 시 PreparationItem 트랜잭션 삭제
-- 여행 기간 축소 시 일정 충돌 방지
-- Trip CRUD 완료
+- Schedule Context Menu에 수정, 삭제, 복제, 다른 날짜 이동, 비활성 AI 항목을 연결했다.
+- 복제는 원본 필드를 유지하면서 제목에 `(복사본)`을 붙이고 해당 DAY 마지막 순서를 사용한다.
+- 날짜 이동은 Trip 범위의 DAY만 허용하고 시간대를 유지한 채 날짜를 변경한다.
 
-### Sprint 12 완료 - Preparation
+## Sprint 13.2 — Schedule Product UX
 
-- PreparationItem Backend 모델 및 Migration
-- Preparation CRUD API
-- TODO/PACKING Enum 및 checked 전용 PUT API
-- Preparation Reorder API
-- Preparation Frontend Service
-- PreparationItem, PreparationSection 기본 CRUD UI
-- PreparationForm, PreparationDialog 생성/수정 공통 UI
-- Preparation TripDetailPage 연결
-- Preparation Progress UI
-- Preparation Template
-- Preparation Drag & Drop
-- Preparation CRUD 완료
+- Context Menu 순서와 destructive 표현을 정리했다.
+- 복제 후 Edit Dialog 자동 열기, 이동 후 대상 DAY 펼침·선택·스크롤을 구현했다.
+- 추가/삭제/이동 Transition과 Empty State CTA를 추가했다.
 
-### Sprint 12.5 완료 - UX Hotfix
+## Sprint 13.3 — Expense Product UX
 
-- Schedule 생성 시 DAY 기준 기본 날짜 자동 입력
-- DAY1은 여행 시작일, DAY2 이상은 여행 시작일 기준 날짜 offset 적용
-- Schedule 생성/수정 Frontend Validation
-- 제목, 시작시간, 종료시간 필수값 검증
-- Backend 호출 전 Validation 실패 차단
-- Inline Validation Message 표시
-- Schedule 저장 실패 alert 제거
-- 서버 오류와 클라이언트 Validation 오류 표시 분리
+- Expense Context Menu, 복제 API, 다른 날짜 이동 API와 DAY Grid Dialog를 구현했다.
+- 복제 후 자동 선택/Edit Dialog, 이동 후 자동 선택/스크롤을 연결했다.
+- 모바일 Summary, 카드형 Settlement, Empty State CTA를 개선했다.
 
-### Sprint 13 진행 - Expense
+## Sprint 14.1 — AI Proposal Foundation
 
-- Expense Module 구현
-- Expense Backend 모델, Schema, Service, API 추가
-- Expense CRUD 구현
-- Expense Reorder API 구현
-- Trip 삭제 시 Expense 트랜잭션 삭제 연결
-- Expense Frontend Service 추가
-- Expense Form/Dialog/Item/Section 구성
-- Expense Summary 구현
-- Expense Settlement(MVP) 구현
-- Expense DAY 내부 Drag & Drop 구현
-- Expense Context Menu 기본 구조 추가
-- Environment Configuration Standardization
-- API Base URL 환경변수화
-- Backend CORS 환경변수화
-- Frontend .env.example 추가
-- Backend .env.example 추가
-- Mobile Test 지원 문서화
+- AIService, LLMProvider/MockProvider, PromptBuilder, PromptParser, ProposalExecutor 경계를 만들었다.
+- CREATE/UPDATE/DELETE/MOVE_DAY/DUPLICATE/CHECK/UNCHECK Operation Schema를 정의했다.
+- Schedule Prompt와 Preparation/Expense placeholder를 추가했다. Executor는 인터페이스만 만들고 실행은 제외했다.
 
-### 현재 진행률
+## Sprint 14.2 — OpenAI Provider and Proposal API
 
-Sprint 13 Expense Module 거의 완료
-다음 작업은 Expense UX 개선
+- OpenAI Responses API 기반 OpenAIProvider를 추가하고 `OPENAI_API_KEY` 유무에 따라 OpenAI/Mock을 선택한다.
+- `POST /ai/schedule/proposal`을 추가해 Trip Context → Prompt → LLM → Parser → Proposal 흐름을 연결했다.
+- Provider, Prompt, Parser 실패를 구분하고 OpenAI 의존성을 선택 설치 파일로 분리했다.
 
-### 다음 작업
+## Sprint 14.3 — Proposal Preview UI
 
-- Expense UX 개선
-- Context Menu (... 메뉴)
-- Schedule 다른 날짜 이동
-- Schedule 복제
-- Expense Context Menu
-- AI Recommendation 기반 UX
+- Schedule 탭에 AI 일정 추천 버튼과 자연어 입력 Dialog를 추가했다.
+- Proposal Summary와 Operation별 Preview, Loading/Error/Empty 상태를 구현했다.
+- 적용 버튼은 안내만 표시하며 Executor나 DB 변경을 호출하지 않는다.
 
-### 메모
+## Sprint 14.4 — AI Playground
 
-Timeline 구조가 안정화됨.
+- `POST /ai/playground/schedule`에서 Generated Prompt, Raw LLM Response, Parsed Proposal을 반환한다.
+- 개발 모드 전용 `/playground`에서 Trip·요청·Mock 선택, Prompt/Raw/Parsed 탭, 복사 기능을 제공한다.
+- 최근 10개 요청을 LocalStorage에 저장하고 Prompt 테스트 샘플 구조를 추가했다.
 
-Preparation 구조는 Expense Frontend 설계에 재사용됨.
+## Sprint 14.5 — Prompt v2 and Evaluation Harness
 
-Schedule UX Hotfix는 Frontend UX만 변경했고 Backend API 계약은 유지함.
+- 기존 v1을 유지하면서 최소 변경, 관련 없는 일정 보존, ID 규칙, 충돌 Summary, JSON-only 규칙을 강화한 `schedule_v2.md`를 추가했다.
+- PromptBuilder와 Playground에서 v1/v2 전환을 지원하고 기본값을 v2로 변경했다.
+- 5개 테스트 케이스와 `EVALUATION.md`를 추가했다. 로컬에 API 키와 SDK가 없어 실제 OpenAI 비교 평가는 수행하지 않았으며, 이는 Sprint 14.6으로 이관했다.
 
-환경설정은 Frontend `VITE_API_BASE_URL`, Backend `BACKEND_CORS_ORIGINS` 기준으로 표준화됨.
+## 현재 상태
+
+- 다음 Sprint: 14.6 Real GPT Evaluation
+- Proposal 생성과 Preview: 구현 완료
+- Proposal 검증·승인·실행: 미구현
+- 코드 변경 없이 문서 기준선을 실제 구현과 일치하도록 최신화했다.

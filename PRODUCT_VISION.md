@@ -1,245 +1,69 @@
-# PRODUCT VISION
-
-## Project
-
-AI Group Planner
-
----
-
-# Vision
-
-AI Group Planner는 단순한 여행 일정 관리 앱이 아니다.
-
-우리는 "여행 준비부터 여행 종료까지" 하나의 서비스에서 관리할 수 있는
-AI 기반 여행 Planner를 만드는 것이 목표이다.
-
-사용자는 일정만 등록하는 것이 아니라,
-
-- 여행 일정
-- 여행 준비
-- 준비물
-- 해야 할 일
-- 예산
-- AI 추천
-
-까지 하나의 서비스에서 관리한다.
-
-향후에는 AI가 여행 Planner 역할을 수행하는 것이 최종 목표이다.
-
----
-
-# Product Philosophy
-
-우리는 "기록"을 만드는 앱이 아니라
-
-"준비를 도와주는 AI"
-
-를 만든다.
-
-사용자가 생각하지 못한 것까지
-AI가 먼저 제안해주는 서비스가 목표이다.
-
-예를 들어
-
-후쿠오카 3박4일
-
-이라고 입력하면
-
-AI는
-
-- 여행 일정
-- 해야 할 일
-- 준비물
-- 예상 예산
-- 맛집
-- 관광지
-
-까지 추천할 수 있어야 한다.
-
----
-
-# MVP Scope
-
-현재 MVP에서는 다음 기능을 제공한다.
-
-## Trip
-
-여행 생성
-
-여행 수정
-
-여행 삭제
-
----
-
-## Schedule
-
-일정 CRUD
-
-Timeline
-
-Drag & Drop
-
----
-
-## Preparation
-
-Packing
-
-Todo
-
-(향후 Document, Reservation 확장 예정)
-
----
-
-## Expense
-
-예산
-
-지출
-
-정산
-
-(예정)
-
----
-
-## AI
-
-AI 일정 생성
-
-AI 준비물 추천
-
-AI Todo 추천
-
-AI 일정 수정
-
-(예정)
-
----
-
-# Product Principle
-
-새로운 기능은
-
-"AI가 활용할 수 있는 데이터"
-
-가 되도록 설계한다.
-
-예를 들어
-
-Packing만 저장하는 것이 아니라
-
-Preparation으로 설계하여
-
-Todo와 Packing을 함께 관리할 수 있도록 한다.
-
----
-
-# AI First
-
-모든 기능은
-
-향후 AI가 활용할 수 있도록 설계한다.
-
-예시
-
-사용자 입력
-
-후쿠오카
-
-3박4일
-
-↓
-
-AI
-
-- 일정 생성
-
-- 해야 할 일 생성
-
-- 준비물 생성
-
-- 예산 생성
-
-- 맛집 추천
-
----
-
-# Design Principle
-
-복잡한 기능보다
-
-사용자가 이해하기 쉬운 UI를 우선한다.
-
-기능보다 UX를 먼저 고려한다.
-
----
-
-# Future Roadmap
-
-MVP
-
-↓
-
-Preparation
-
-↓
-
-Expense
-
-↓
-
-AI Recommendation
-
-↓
-
-Group Collaboration
-
-↓
-
-Realtime Collaboration
-
-↓
-
-Public Release
-
----
-
-# Future UX Ideas
-
-아래 항목은 Roadmap 수준의 아이디어이다.
-
-이번 Sprint에서는 구현하지 않는다.
-
-- Context Menu
-- Schedule Duplicate
-- Move To Another Day
-- AI Schedule Recommendation
-- Expense Quick Add
-- Receipt OCR
-- AI Expense Analysis
-- Budget
-- Charts
-- Kakao Settlement Share
-- Preparation Smart Template
-- Drag & Drop Between Days
-
----
-
-# Long-term Goal
-
-AI Group Planner는
-
-"AI 여행 비서"
-
-가 되는 것을 목표로 한다.
-
-사용자는
-
-"후쿠오카 3박4일"
-
-한 문장만 입력하면
-
-여행 준비부터 일정까지
-AI가 대부분 생성해주는 경험을 제공한다.
+# Product Vision
+
+## 제품 정의
+
+AI Group Planner는 단순한 여행 일정 관리 앱이 아니다. 여행 준비부터 여행 종료까지 Schedule, Preparation, Expense를 한곳에서 관리하고, AI와 사람이 함께 계획을 다듬는 Proposal 기반 Group Planning Platform이다.
+
+## 핵심 가치
+
+- 사용자는 여행의 최종 결정권자다.
+- AI는 사용자의 데이터를 바탕으로 변경안을 제안하지만 직접 실행하지 않는다.
+- 반복 입력은 줄이고, 변경 내용과 영향을 승인 전에 이해할 수 있게 한다.
+- 일정, 여행 준비, 지출을 분리된 기능이 아니라 하나의 Trip Context로 연결한다.
+
+## AI Proposal Workflow
+
+```text
+User Request
+    ↓
+PromptBuilder + Trip Context
+    ↓
+LLMProvider (OpenAIProvider / MockProvider)
+    ↓
+Proposal JSON
+    ↓
+PromptParser / Validator
+    ↓
+Preview
+    ↓
+User Approval
+    ↓
+ProposalExecutor
+    ↓
+Existing CRUD Services
+    ↓
+Database
+```
+
+현재 구현 범위는 Proposal 생성과 Preview까지다. Approval 이후 Executor와 CRUD 호출은 계획 상태이며, 실제 GPT 품질 평가가 끝난 뒤 연결한다.
+
+## 반드시 지킬 원칙
+
+1. AI는 SQL 또는 DB를 직접 수정하지 않는다.
+2. AI 출력은 구조화된 Proposal이며, 자유 형식 응답을 실행 입력으로 사용하지 않는다.
+3. 사용자가 Preview를 확인하고 명시적으로 승인해야 변경할 수 있다.
+4. Executor만 기존 ScheduleService, PreparationService, ExpenseService를 호출한다.
+5. 기존 CRUD의 검증, 트랜잭션, 권한 경계를 재사용한다.
+6. 실패한 Proposal은 부분 적용하지 않고 사용자에게 원인을 설명할 수 있어야 한다.
+
+## 핵심 도메인
+
+| 도메인 | 역할 | AI 확장 방향 |
+|---|---|---|
+| Trip | 여행 기간과 전체 Context의 루트 | 목적지·기간 기반 계획 초안 |
+| Schedule | 날짜별 일정과 순서 | 생성, 시간 변경, 이동, 삭제 제안 |
+| Preparation | TODO/PACKING 체크리스트 | 목적지·기간 기반 준비 항목 제안 |
+| Expense | 날짜별 지출과 정산 기초 | 분류, 예산, 소비 패턴 제안 |
+
+## 제품 단계
+
+- 현재: 수동 CRUD가 완결된 Trip Planning MVP와 Schedule AI Proposal Preview
+- 다음: 실제 GPT 평가, Proposal Validator, 승인·실행 경계 구축
+- 이후: Preparation/Expense AI Proposal, Budget/OCR, Group Collaboration, Realtime
+
+## 성공 기준
+
+- AI 제안이 최소 변경 원칙을 지키고 잘못된 대상 변경을 만들지 않는다.
+- 사용자가 적용 전 변경 내용을 이해할 수 있다.
+- AI 기능이 없어도 기존 CRUD는 완전히 동작한다.
+- 새 Provider나 새 도메인을 추가해도 기존 UI와 Service를 대규모로 수정하지 않는다.

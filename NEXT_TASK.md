@@ -1,81 +1,49 @@
-# NEXT TASK
+# Next Task
 
-현재 Sprint
+## 가장 먼저 할 일
 
-Sprint 13.3 - Expense UX Polish 완료
+Sprint 14.6의 **Real GPT Evaluation**을 완료한다. ProposalExecutor 구현보다 실제 모델의 Proposal 정확성·일관성 검증이 우선이다.
 
----
+## 실행 준비
 
-# Sprint 13.3 완료 항목
+1. `backend/.env.example`을 참고해 `OPENAI_API_KEY`와 `OPENAI_MODEL=gpt-5.5`를 설정한다.
+2. `backend/requirements-openai.txt`를 설치한다.
+3. Backend와 Frontend를 실행하고 개발 모드의 `/playground`에 접속한다.
+4. 동일한 Trip fixture를 v1/v2 평가에 사용한다.
 
-- Expense Context Menu 개선
-- Expense Duplicate
-- Expense 다른 날짜 이동
-- 공통 DAY Grid Dialog
-- 자동 선택 및 스크롤
-- Empty State CTA
-- Summary/Settlement 모바일 UX 개선
+## 평가 작업
 
----
+- `backend/app/prompts/tests/schedule_case_01.md`부터 `schedule_case_05.md`까지 실행한다.
+- 각 케이스를 `schedule_v1.md`, `schedule_v2.md`로 각각 실행한다.
+- 다음 항목을 `backend/app/prompts/tests/EVALUATION.md`에 기록한다.
+  - Proposal 생성 성공 여부
+  - Operation 수와 대상 ID
+  - Summary 품질 및 충돌 설명
+  - 잘못된 CREATE 여부
+  - 잘못된 DELETE 여부
+  - JSON Schema 준수 여부
+- 실패 패턴을 분류한 뒤 Prompt 개선안을 작성한다.
 
-# Sprint 13.1 완료 항목
+## 평가 다음 순서
 
-- Schedule Context Menu
-- Schedule Duplicate
-- Schedule 다른 날짜 이동
-- 모바일 DAY 선택 Grid
-- Schedule Move Day Backend Validation
+1. Proposal Validator 설계 및 구현
+2. 승인 API 계약 확정
+3. ProposalExecutor에서 기존 도메인 Service 호출
+4. 원자적 실행, 실패 rollback, 실행 결과 Preview
+5. Preparation AI Proposal
+6. Expense AI Proposal
 
----
+## 금지 사항
 
-# Sprint 13.2 완료 항목
+- 실제 GPT 평가 전에 Executor를 먼저 연결하지 않는다.
+- AI 출력의 ID나 변경 값을 검증 없이 Service에 전달하지 않는다.
+- AI 코드에서 SQLAlchemy Model을 직접 변경하거나 commit하지 않는다.
+- MockProvider 성공을 Prompt 품질 검증 결과로 간주하지 않는다.
 
-- Schedule Context Menu 순서 개선
-- Duplicate 후 수정 Dialog 자동 오픈
-- Move Day 결과 자동 선택 및 스크롤
-- Timeline Transition
-- 빈 DAY 일정 추가 CTA
+## 인수인계 체크
 
----
-
-# Sprint 13 완료 항목
-
-- Expense Backend
-- Expense Frontend CRUD
-- Expense Summary
-- Expense Settlement(MVP)
-- Expense Drag & Drop
-- Environment Configuration Standardization
-- API Base URL 환경변수화
-- Backend CORS 환경변수화
-- .env.example 추가
-- Mobile Test 지원
-
----
-
-# 다음 작업 우선순위
-
-1. AI Recommendation UX 설계
-2. AI Proposal 승인 흐름 설계
-3. Expense 모바일 입력 UX 추가 개선
-
----
-
-현재 브랜치
-
-feature/react-router
-
----
-
-다음 Commit
-
-feat: design AI recommendation UX
-
----
-
-주의사항
-
-- 기존 API 계약 변경 금지
-- AI는 추천과 생성에만 사용
-- Expense UX는 여행 중 빠른 입력, 빠른 확인, 빠른 정산을 우선
-- Context Menu 기능은 사용자 승인 기반 액션으로 설계
+- 전체 상태: `PROJECT_STATE.md`
+- 현재 작업: `CURRENT_TASK.md`
+- API 계약: `docs/api.md`
+- 평가 템플릿: `backend/app/prompts/tests/EVALUATION.md`
+- 장기 순서: `docs/roadmap.md`

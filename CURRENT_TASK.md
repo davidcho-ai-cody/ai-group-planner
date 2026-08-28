@@ -1,164 +1,51 @@
-# CURRENT TASK
+# Current Task
 
-> 이 문서는 현재 프로젝트의 진행 상태를 Codex와 ChatGPT가 빠르게 이해하기 위한 문서입니다.
-> 완료된 내용은 DEVLOG.md를 참고하고, 장기 로드맵은 PRODUCT_VISION.md와 docs/roadmap.md를 참고합니다.
+## Sprint 14.6 — Real GPT Evaluation
 
----
+상태: 준비 완료, 실제 OpenAI 평가 미실행
 
-# 현재 상태
+## 목표
 
-Project
-AI Group Planner
+`schedule_v1.md`와 `schedule_v2.md`를 동일한 Trip fixture 및 `gpt-5.5` 조건에서 실행해 Proposal 품질을 비교한다. Executor 연결보다 Prompt 품질 검증을 먼저 완료한다.
 
-Branch
-feature/react-router
+## 현재 기준선
 
-Status
-Sprint 12 완료
-Sprint 12.5 UX Hotfix 완료
-Sprint 13 Expense Module 구현 완료
-Sprint 13.1 Schedule UX 완료
-Sprint 13.2 Schedule UX Polish 완료
-Sprint 13.3 Expense UX Polish 완료
+- Schedule Proposal API와 개발용 Playground가 구현되어 있다.
+- Playground에서 v1/v2 선택, Mock/OpenAI 선택, Prompt·Raw JSON·Parsed Proposal 확인이 가능하다.
+- 5개 Prompt 테스트 케이스와 평가 기록용 `EVALUATION.md`가 준비되어 있다.
+- 로컬 확인 당시 `OPENAI_API_KEY`와 OpenAI Python SDK가 없어 실제 GPT 평가는 실행하지 못했다.
+- `ProposalExecutor`는 인터페이스만 있으며 호출 시 명시적으로 미구현 예외를 발생시킨다.
 
----
+## 작업 순서
 
-# 현재 Sprint
+1. `backend/.env`에 `OPENAI_API_KEY`와 `OPENAI_MODEL=gpt-5.5`를 설정한다.
+2. `backend/requirements-openai.txt`의 선택 의존성을 설치한다.
+3. 평가 전용 Trip fixture에 식별 가능한 Schedule 데이터를 준비한다.
+4. `/playground`에서 5개 케이스를 v1과 v2로 각각 실행한다.
+5. 생성 성공, Operation 수, Summary 품질, 잘못된 CREATE/DELETE, Schema 준수 여부를 기록한다.
+6. 결과를 `backend/app/prompts/tests/EVALUATION.md`에 작성한다.
+7. 근거가 확인된 규칙만 다음 Prompt 버전에 반영한다.
 
-Sprint 13.3 - Expense UX Polish 완료
+## 필수 테스트 케이스
 
----
+1. 둘째 날 점심을 오후 1시로 변경
+2. 포켓몬센터를 점심 앞으로 이동
+3. 돈키호테 일정 삭제
+4. 셋째 날 저녁에 이치란 라멘 추가
+5. 둘째 날을 여유롭게 변경
 
-# 현재 구현 상태
+## 완료 조건
 
-## Expense
+- 5개 케이스 × 2개 Prompt 버전의 실제 GPT 결과가 기록되어 있다.
+- 각 결과에 평가 항목과 실패 원인이 남아 있다.
+- v1/v2 비교 결론과 다음 Prompt 개선안이 근거와 함께 정리되어 있다.
+- Frontend lint/build와 Backend compile 검증이 통과한다.
 
-- Expense Backend 완료
-- Expense CRUD 완료
-- Expense Summary 완료
-- Expense Settlement(MVP) 완료
-- Expense Drag & Drop 완료
-- DAY 내부 Reorder 완료
+## 이번 Sprint에서 하지 않는 것
 
-## Environment
+- Proposal 실행 및 DB 저장
+- Executor API 연결
+- Preparation/Expense AI
+- Streaming 및 Function Calling
 
-- API Base URL 환경변수화 완료
-- Backend CORS 환경변수화 완료
-- Frontend .env.example 추가 완료
-- Backend .env.example 추가 완료
-- Local/Mobile Test 실행 문서화 완료
-
----
-
-# 다음 작업
-
-AI Recommendation UX 설계
-
----
-
-# 완료된 Sprint History
-
-## Sprint 10 - Schedule
-
-- Schedule CRUD 완료
-- Schedule Drag & Drop 완료
-- Schedule Reorder API 완료
-
-## Sprint 11 - Trip
-
-- Trip CRUD 완료
-- Trip 생성/수정 공통 UI 완료
-- Trip 삭제 시 관련 Schedule, PreparationItem, Expense 트랜잭션 삭제 완료
-
-## Sprint 12 - Preparation
-
-- Preparation Backend 완료
-- Preparation CRUD 완료
-- Preparation Progress UI 완료
-- Preparation Template 완료
-- Preparation Drag & Drop 완료
-- Preparation Reorder API 완료
-
-## Sprint 12.5 - UX Hotfix
-
-- Schedule 생성 시 DAY 기준 기본 날짜 자동 입력 완료
-- Schedule 생성/수정 Frontend Validation 완료
-- Schedule Form Inline Validation Message 완료
-
-## Sprint 13 - Expense
-
-- Expense Backend 완료
-- Expense CRUD 완료
-- Expense Summary 완료
-- Expense Settlement(MVP) 완료
-- Expense Drag & Drop 완료
-- 환경설정 표준화 완료
-
----
-
-# 현재 완료된 기능
-
-## Trip
-
-- CRUD 완료
-
-## Schedule
-
-- CRUD 완료
-- Timeline 완료
-- Drag & Drop 완료
-- DAY 기준 날짜 기본값 UX 개선 완료
-- Frontend Validation 완료
-- Context Menu 완료
-- Schedule Duplicate 완료
-- 다른 날짜 이동 완료
-- Duplicate 후 수정 Dialog 자동 연결 완료
-- Move Day 결과 자동 선택 및 스크롤 완료
-- Timeline Transition 및 Empty State CTA 완료
-
-## Preparation
-
-- CRUD 완료
-- Progress 완료
-- Template 완료
-- Drag & Drop 완료
-
-## Expense
-
-- CRUD 완료
-- Summary 완료
-- Settlement(MVP) 완료
-- Drag & Drop 완료
-- Context Menu 완료
-- Expense Duplicate 완료
-- 다른 날짜 이동 완료
-- 모바일 Summary 및 Settlement UX 개선 완료
-
----
-
-# 개발 원칙
-
-- AGENTS.md 준수
-- Component에는 UI만 작성
-- Business Logic은 Service 또는 utils
-- API 호출은 service
-- Backend 검증은 Service
-- 작은 단위 Commit 유지
-- 완료 후 DEVLOG.md 갱신
-- 다음 작업은 NEXT_TASK.md 갱신
-
----
-
-# Codex 작업 원칙
-
-작업 전
-
-1. CURRENT_TASK.md 읽기
-2. AGENTS.md 읽기
-3. PRODUCT_VISION.md 읽기
-4. DEVLOG.md 확인
-5. NEXT_TASK.md 확인
-
-이후 현재 Task만 진행한다.
-
-명시되지 않은 리팩터링은 하지 않는다.
+실제 GPT 평가가 끝나기 전에는 Executor를 연결하지 않는다.
