@@ -20,8 +20,11 @@ from app.services.ai.proposal_executor import (
 )
 from app.services.ai.proposal_validator import ProposalValidator
 from app.services.ai.validation_result import ValidationResult
+from app.services.ai.execution_result import ExecutedOperation, ExecutionResult
 
 __all__ = [
+    "ExecutedOperation",
+    "ExecutionResult",
     "ProposalExecutionNotAllowed",
     "ProposalValidator",
     "ValidationResult",

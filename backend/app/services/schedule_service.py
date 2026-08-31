@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 
 from app.models.schedule import Schedule
 from app.models.trip import Trip
+from app.services.transaction_service import transaction_service
 from app.schemas.schedule import (
     ScheduleCreate,
     ScheduleMoveDayRequest,
@@ -51,8 +52,7 @@ class ScheduleService:
         )
 
         db.add(schedule)
-        db.commit()
-        db.refresh(schedule)
+        transaction_service.finish_write(db, schedule)
 
         return ScheduleResponse.model_validate(schedule)
 
@@ -128,18 +128,9 @@ class ScheduleService:
             for schedule_id in requested_ids
         ]
 
-        try:
-            for sort_order, schedule in enumerate(
-                ordered_schedules,
-                start=1
-            ):
-                schedule.sort_order = sort_order
-
-            db.commit()
-
-        except Exception:
-            db.rollback()
-            raise
+        for sort_order, schedule in enumerate(ordered_schedules, start=1):
+            schedule.sort_order = sort_order
+        transaction_service.finish_write(db)
 
         return [
             ScheduleResponse.model_validate(schedule)
@@ -174,13 +165,7 @@ class ScheduleService:
         )
         db.add(duplicate)
 
-        try:
-            db.commit()
-            db.refresh(duplicate)
-
-        except Exception:
-            db.rollback()
-            raise
+        transaction_service.finish_write(db, duplicate)
 
         return ScheduleResponse.model_validate(duplicate)
 
@@ -213,13 +198,7 @@ class ScheduleService:
             target_date
         )
 
-        try:
-            db.commit()
-            db.refresh(schedule)
-
-        except Exception:
-            db.rollback()
-            raise
+        transaction_service.finish_write(db, schedule)
 
         return ScheduleResponse.model_validate(schedule)
 
@@ -241,7 +220,7 @@ class ScheduleService:
             return False
 
         db.delete(schedule)
-        db.commit()
+        transaction_service.finish_write(db)
 
         return True
 
@@ -285,11 +264,15 @@ class ScheduleService:
         schedule.end_time = request.end_time
         schedule.memo = request.memo
 
-        db.commit()
-
-        db.refresh(schedule)
+        transaction_service.finish_write(db, schedule)
 
         return ScheduleResponse.model_validate(schedule)
+
+    def get_schedule(self, db: Session, schedule_id: int) -> ScheduleResponse:
+        return ScheduleResponse.model_validate(self._get_schedule_or_raise(db, schedule_id))
+
+    def get_next_sort_order(self, db: Session, trip_id: int, day_no: int) -> int:
+        return self._get_next_sort_order(db, trip_id, day_no)
 
     def _get_schedule_or_raise(
         self,

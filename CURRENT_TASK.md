@@ -1,6 +1,32 @@
 # Current Task
 
-## Sprint 14.6 — Proposal Validator
+## Sprint 14.7 — Proposal Executor
+
+상태: Schedule Executor 및 단일 트랜잭션 실행 구현 완료. 다음 Sprint: **14.8 — Executor Integration Test**.
+
+### 실행 구조
+
+승인된 Proposal → TransactionService.atomic → ProposalValidator → Operation 순서대로 ScheduleService → 한 번의 commit.
+
+- Executor는 Session/Model을 직접 조작하지 않고 Service만 호출한다.
+- CREATE/UPDATE/DELETE/MOVE_DAY/DUPLICATE 지원. Preparation/Expense 실행은 TODO다.
+- 부분 UPDATE는 현재 Schedule과 병합한다. CREATE는 DAY 마지막 순서이며 category 생략 시 기존 ScheduleForm과 같은 TRANSPORT다.
+- 검증 실패는 ProposalExecutionNotAllowed. 작업/commit 실패는 전체 rollback 후 success=false다.
+- ExecutionResult.executed_operations는 commit된 작업만 포함한다. 실패 시 빈 배열이다.
+- failed_operation은 1부터 시작하며 트랜잭션 시작/commit 실패는 null이다.
+- 진행 중인 트랜잭션 없는 깨끗한 Session이 필요하다. 호출자 트랜잭션은 임의로 commit/rollback하지 않는다.
+- 기존 단건 API commit 동작을 유지한다. Router/API 계약/AI 호출/Frontend/DB Schema는 변경하지 않는다.
+- 실제 승인 API와 Preview 적용 버튼은 연결하지 않았다. 호출자가 승인 여부를 보장해야 한다.
+
+### 검증
+
+pytest 21개 통과: 5개 Operation, 순서, 부분 UPDATE, 전체 rollback, commit 실패, 기존 단건 저장, 호출자 트랜잭션 보존을 확인했다.
+
+Python compileall 및 git diff --check 통과. 테스트의 Pydantic Config/datetime.utcnow 경고는 기존 코드에서 발생한다.
+
+아래는 이전 Sprint 기록과 미완료 GPT 평가 계획이다. 현재 구현 여부는 위 내용을 기준으로 한다.
+
+## 이전 Sprint 14.6 — Proposal Validator
 
 상태: Schedule Validator 및 Executor 차단 계층 구현 완료. 실제 GPT 평가는 별도 미완료 작업으로 유지한다.
 

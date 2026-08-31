@@ -11,7 +11,6 @@ from app.services.ai.proposal_validator import ProposalValidator
 from app.services.ai.validation_result import ValidationResult
 from app.services.ai.proposal_executor import (
     ServiceProposalExecutor, ProposalExecutionNotAllowed,
-    ProposalExecutionNotImplementedError
 )
 
 
@@ -133,7 +132,6 @@ class ProposalValidatorTests(unittest.TestCase):
         with patch("app.services.ai.proposal_executor.ProposalValidator") as validator:
             for result, exception in [
                 (ValidationResult(errors=["Unsafe"]), ProposalExecutionNotAllowed),
-                (ValidationResult(), ProposalExecutionNotImplementedError)
             ]:
                 validator.return_value.validate.return_value = result
                 with self.assertRaises(exception):

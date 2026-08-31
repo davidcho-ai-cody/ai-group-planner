@@ -89,9 +89,20 @@
 - API/Provider/DB Schema/Frontend 변경 없음. 실제 GPT 평가 미완료 상태는 유지한다.
 - unittest 회귀 테스트 10개, Python compileall, git diff --check를 통과했다. 로컬 venv 런처 경로 오류로 번들 Python 3.12와 기존 site-packages를 사용했다.
 
+## Sprint 14.7 — Proposal Executor
+
+- 승인된 Schedule Proposal의 CREATE/UPDATE/DELETE/MOVE_DAY/DUPLICATE를 기존 ScheduleService 호출로 변환했다.
+- TransactionService가 전체 트랜잭션을 소유하고, ScheduleService의 저장 처리를 위임해 단건 API commit 동작을 유지했다.
+- Proposal 내부 작업은 flush만 수행하고 마지막 한 번 commit한다. 중간 작업/commit 실패 시 전체 rollback한다.
+- ExecutionResult와 안전한 INFO 로그를 추가했다. 민감한 changes나 예외 원문은 로그에 남기지 않는다.
+- 진행 중인 호출자 트랜잭션은 거부한다. Executor는 직접 Session/Model을 조작하지 않는다.
+- Preparation/Expense 실행, 승인 API, Frontend, AI 호출, DB Schema는 변경하지 않았다.
+- pytest 21개 통과. 실제 SQLite에서 중간 실패 후 앞선 UPDATE/DELETE/CREATE까지 복구됨을 확인했다.
+- 다음 Sprint: 14.8 Executor Integration Test. 실제 GPT 평가 미완료 상태는 별도로 유지한다.
+
 ## 현재 상태
 
-- 현재 Sprint: 14.6 Proposal Validator. 다음 작업: Real GPT Evaluation
+- 현재 Sprint: 14.7 Proposal Executor. 다음 작업: 14.8 Executor Integration Test
 - Proposal 생성과 Preview: 구현 완료
 - Schedule Proposal 검증: 구현 완료. API/Preview에는 아직 연결하지 않음
-- Proposal 승인·CRUD 실행: 미구현
+- Schedule Executor CRUD 실행: 구현. HTTP/승인 UI 연결: 미구현
