@@ -80,9 +80,18 @@
 - PromptBuilder와 Playground에서 v1/v2 전환을 지원하고 기본값을 v2로 변경했다.
 - 5개 테스트 케이스와 `EVALUATION.md`를 추가했다. 로컬에 API 키와 SDK가 없어 실제 OpenAI 비교 평가는 수행하지 않았으며, 이는 Sprint 14.6으로 이관했다.
 
+## Sprint 14.6 — Proposal Validator (2026-08-31)
+
+- PromptParser와 분리된 읽기 전용 Schedule 비즈니스 Validator 및 Pydantic ValidationResult를 추가했다.
+- CREATE/UPDATE/DELETE/MOVE_DAY/DUPLICATE의 Trip 소속, ID, 허용 필드, DAY, 시간 순서를 검증한다.
+- 복사된 최종 상태에서 시간 충돌을 Warning으로 반환하고 원본 데이터는 변경하지 않는다.
+- Executor 진입 시 검증 실패를 ProposalExecutionNotAllowed로 차단한다. 성공해도 CRUD 실행은 미구현이다.
+- API/Provider/DB Schema/Frontend 변경 없음. 실제 GPT 평가 미완료 상태는 유지한다.
+- unittest 회귀 테스트 10개, Python compileall, git diff --check를 통과했다. 로컬 venv 런처 경로 오류로 번들 Python 3.12와 기존 site-packages를 사용했다.
+
 ## 현재 상태
 
-- 다음 Sprint: 14.6 Real GPT Evaluation
+- 현재 Sprint: 14.6 Proposal Validator. 다음 작업: Real GPT Evaluation
 - Proposal 생성과 Preview: 구현 완료
-- Proposal 검증·승인·실행: 미구현
-- 코드 변경 없이 문서 기준선을 실제 구현과 일치하도록 최신화했다.
+- Schedule Proposal 검증: 구현 완료. API/Preview에는 아직 연결하지 않음
+- Proposal 승인·CRUD 실행: 미구현

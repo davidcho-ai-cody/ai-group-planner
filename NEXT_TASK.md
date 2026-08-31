@@ -2,7 +2,7 @@
 
 ## 가장 먼저 할 일
 
-Sprint 14.6의 **Real GPT Evaluation**을 완료한다. ProposalExecutor 구현보다 실제 모델의 Proposal 정확성·일관성 검증이 우선이다.
+Sprint 14.6에서 Schedule Proposal Validator를 구현했다. 다음은 미완료 **Real GPT Evaluation**이다. ProposalExecutor CRUD 연결 전 실제 모델의 정확성·일관성을 검증한다.
 
 ## 실행 준비
 
@@ -26,7 +26,7 @@ Sprint 14.6의 **Real GPT Evaluation**을 완료한다. ProposalExecutor 구현�
 
 ## 평가 다음 순서
 
-1. Proposal Validator 설계 및 구현
+1. 구현된 Schedule Validator를 평가 결과로 보강하고 승인 직전 검증 정책 확정
 2. 승인 API 계약 확정
 3. ProposalExecutor에서 기존 도메인 Service 호출
 4. 원자적 실행, 실패 rollback, 실행 결과 Preview

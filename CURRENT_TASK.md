@@ -1,10 +1,22 @@
 # Current Task
 
-## Sprint 14.6 — Real GPT Evaluation
+## Sprint 14.6 — Proposal Validator
 
-상태: 준비 완료, 실제 OpenAI 평가 미실행
+상태: Schedule Validator 및 Executor 차단 계층 구현 완료. 실제 GPT 평가는 별도 미완료 작업으로 유지한다.
 
-## 목표
+## 이번 Sprint 결과
+
+- `ProposalValidator.validate(db, trip_id, proposal)`에서 도메인을 분기한다.
+- `validate_schedule()`은 Trip/대상 소속, Operation별 필드, DAY, 시간 순서를 검증한다.
+- JSON Schema는 기존 PromptParser 책임, 비즈니스 검증은 Validator 책임이다.
+- `ValidationResult`는 valid/errors/warnings/has_error를 제공한다.
+- 최종 일정의 시간 겹침은 Warning이며 실행 차단 오류가 아니다.
+- Executor는 내부 재검증 실패 시 `ProposalExecutionNotAllowed`, 성공 시 기존 미구현 예외를 발생시킨다.
+- AI API/Provider/Frontend/DB Schema 변경 및 CRUD 실행은 없다.
+
+아래 Real GPT Evaluation 계획은 다음 작업으로 이관하며, 이번 Sprint에서 수행한 것으로 간주하지 않는다.
+
+## 남은 목표 — Real GPT Evaluation
 
 `schedule_v1.md`와 `schedule_v2.md`를 동일한 Trip fixture 및 `gpt-5.5` 조건에서 실행해 Proposal 품질을 비교한다. Executor 연결보다 Prompt 품질 검증을 먼저 완료한다.
 
@@ -14,7 +26,7 @@
 - Playground에서 v1/v2 선택, Mock/OpenAI 선택, Prompt·Raw JSON·Parsed Proposal 확인이 가능하다.
 - 5개 Prompt 테스트 케이스와 평가 기록용 `EVALUATION.md`가 준비되어 있다.
 - 로컬 확인 당시 `OPENAI_API_KEY`와 OpenAI Python SDK가 없어 실제 GPT 평가는 실행하지 못했다.
-- `ProposalExecutor`는 인터페이스만 있으며 호출 시 명시적으로 미구현 예외를 발생시킨다.
+- `ProposalExecutor`는 진입 검증만 수행하며 검증 실패는 실행 차단 예외, 성공은 CRUD 미구현 예외를 발생시킨다.
 
 ## 작업 순서
 
@@ -34,7 +46,7 @@
 4. 셋째 날 저녁에 이치란 라멘 추가
 5. 둘째 날을 여유롭게 변경
 
-## 완료 조건
+## 다음 GPT 평가의 완료 조건
 
 - 5개 케이스 × 2개 Prompt 버전의 실제 GPT 결과가 기록되어 있다.
 - 각 결과에 평가 항목과 실패 원인이 남아 있다.
@@ -48,4 +60,11 @@
 - Preparation/Expense AI
 - Streaming 및 Function Calling
 
-실제 GPT 평가가 끝나기 전에는 Executor를 연결하지 않는다.
+실제 GPT 평가가 끝나기 전에는 Executor의 CRUD 실행을 연결하지 않는다.
+
+## Sprint 14.6 검증 결과
+
+- unittest 10개 통과 (금지 필드, ID/Trip, 날짜/시간, Warning, 원본 보존, 실행 차단 포함)
+- Python compileall 통과
+- git diff --check 통과
+- 기존 가상환경 런처의 Python 경로가 유효하지 않아 번들 Python 3.12와 기존 site-packages로 실행했다. 환경 파일은 수정하지 않았다.

@@ -64,6 +64,10 @@ Generated Prompt, Raw JSON, Parsed Proposal을 보여주는 Backend API와 개�
 
 v1을 보존하면서 최소 변경과 ID/JSON 규칙을 강화한 v2를 추가했다. Playground의 Version 선택과 5개 Prompt 테스트 케이스를 구현했지만 실제 OpenAI 평가는 아직 실행하지 않았다.
 
+### Sprint 14.6 — Proposal Validator
+
+읽기 전용 Schedule Validator와 ValidationResult를 구현했다. Trip 소속, 허용 필드, DAY, 시간 순서를 검사하고 충돌은 Warning으로 반환한다. Executor 진입 검증은 추가했지만 실제 CRUD 실행과 AI API/Preview 연결은 아직 하지 않는다.
+
 ## 3. 현재 Architecture
 
 ```text
@@ -86,7 +90,9 @@ PromptParser + Pydantic Proposal Schema
    ↓ HTTP
 React Proposal Preview
    ↓ User Approval
-[미구현] Proposal Validator / ProposalExecutor
+ProposalValidator → ValidationResult
+   ↓ invalid: ProposalExecutionNotAllowed
+[미구현] ProposalExecutor CRUD 실행
    ↓
 ScheduleService / PreparationService / ExpenseService
    ↓
@@ -102,7 +108,7 @@ SQLAlchemy → SQLite
 - Executor만 기존 CRUD Service를 호출한다.
 - AI, Provider, Parser, Executor에서 SQL이나 DB를 직접 수정하지 않는다.
 - 기존 Service의 검증과 트랜잭션을 재사용한다.
-- 현재 Executor는 실행되지 않으며 `ServiceProposalExecutor.execute()`는 미구현 예외를 발생시킨다.
+- `ServiceProposalExecutor.execute(db, proposal, trip_id=...)`는 내부 검증 실패 시 실행 차단 예외, 성공 시 CRUD 미구현 예외를 발생시킨다.
 
 ## 5. Prompt 구조
 
@@ -147,14 +153,15 @@ MockProvider 결과는 Parser/API 계약 검증용이며 Prompt 품질 근거가
 | AI | Prompt Version v1/v2 | 완료, v2 기본 |
 | AI | Prompt Test Harness | 완료 |
 | AI | 실제 GPT 품질 평가 | 미완료 |
-| AI | Proposal Validator/Executor 실행 | 미완료 |
+| AI | Schedule Proposal Validator | 완료, 독립 계층 및 Executor 진입 검증. API 연결 없음 |
+| AI | ProposalExecutor CRUD 실행 | 미완료 |
 
 ## 7. 아직 남은 기능
 
 | 우선순위 | 작업 | 이유 |
 |---|---|---|
 | Priority 1 | 실제 GPT v1/v2 평가와 Prompt 개선 | 잘못된 Proposal을 실행 계층에 연결하기 전에 품질 기준이 필요함 |
-| Priority 2 | Proposal Validator와 ProposalExecutor | 승인된 Proposal만 허용 필드·대상 검증 후 기존 Service로 실행해야 함 |
+| Priority 2 | Validator 보강과 ProposalExecutor CRUD 연결 | 승인 직전 재검증과 트랜잭션 정책을 확정한 뒤 실행 |
 | Priority 3 | Preparation AI, Expense AI | Schedule 실행 경계가 검증된 뒤 동일 패턴으로 확장 |
 | Priority 4 | Budget, OCR, Group/Member, Realtime | 핵심 Proposal 흐름 안정화 후 제품 범위를 확장 |
 
@@ -179,13 +186,13 @@ MockProvider 결과는 Parser/API 계약 검증용이며 Prompt 품질 근거가
 4. 동일한 Trip fixture로 5개 Prompt Test를 v1/v2 각각 실행한다.
 5. 결과를 `backend/app/prompts/tests/EVALUATION.md`에 기록한다.
 6. 실패 유형과 v1/v2 차이를 분석해 Prompt를 개선한다.
-7. 평가 결론 이후 Proposal Validator와 Executor 구현을 준비한다.
+7. 평가 결론 이후 구현된 Validator 보강과 Executor CRUD 연결을 준비한다.
 
 ## 10. 현재 상태
 
-현재 Sprint는 **Sprint 14.6 — Real GPT Evaluation**이다.
+현재 Sprint는 **Sprint 14.6 — Proposal Validator**이며 Schedule 검증 계층을 구현했다. 실제 GPT 평가는 아직 미완료다.
 
-Executor는 아직 구현하지 않는다. Prompt 품질 검증이 우선이다. 실제 GPT 평가가 끝나고 Proposal 정확성·Schema 준수·안전 규칙이 확인된 뒤 Validator와 Executor를 연결한다.
+Executor의 검증 차단만 준비했고 CRUD는 아직 구현하지 않는다. 실제 GPT 평가가 끝나고 Proposal 정확성·Schema 준수·안전 규칙이 확인된 뒤 승인 및 CRUD 실행을 연결한다.
 
 빠른 탐색 순서:
 

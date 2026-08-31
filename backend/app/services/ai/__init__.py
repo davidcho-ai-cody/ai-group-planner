@@ -13,12 +13,18 @@ from app.services.ai.openai_provider import (
 from app.services.ai.prompt_builder import PromptBuilder, PromptTemplateError
 from app.services.ai.prompt_parser import PromptParser, ProposalParseError
 from app.services.ai.proposal_executor import (
+    ProposalExecutionNotAllowed,
     ProposalExecutionNotImplementedError,
     ProposalExecutor,
     ServiceProposalExecutor
 )
+from app.services.ai.proposal_validator import ProposalValidator
+from app.services.ai.validation_result import ValidationResult
 
 __all__ = [
+    "ProposalExecutionNotAllowed",
+    "ProposalValidator",
+    "ValidationResult",
     "AIService",
     "AIPromptBuildError",
     "AITripNotFoundError",
