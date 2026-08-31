@@ -72,6 +72,10 @@ v1을 보존하면서 최소 변경과 ID/JSON 규칙을 강화한 v2를 추가�
 
 승인된 Schedule Proposal을 기존 ScheduleService CRUD로 변환한다. TransactionService가 한 Proposal을 하나의 트랜잭션으로 묶고 실패 시 전체 rollback한다. CREATE/UPDATE/DELETE/MOVE_DAY/DUPLICATE를 지원하며 API/Frontend 승인 연결은 아직 없다.
 
+### Sprint 14.8 — Executor Integration Test
+
+Mock JSON부터 실제 Parser/Validator/Executor/TransactionService/ScheduleService와 SQLite Test DB까지 검증했다. 요청한 10개 시나리오와 Parser 오류 2개를 추가했고 기존 테스트 포함 33개가 통과했다. 제품 코드 변경과 OpenAI 호출은 없다.
+
 ## 3. 현재 Architecture
 
 ```text
@@ -162,17 +166,18 @@ MockProvider 결과는 Parser/API 계약 검증용이며 Prompt 품질 근거가
 | AI | 실제 GPT 품질 평가 | 미완료 |
 | AI | Schedule Proposal Validator | 완료, 독립 계층 및 Executor 진입 검증. API 연결 없음 |
 | AI | Schedule ProposalExecutor CRUD 실행 | 완료, 전체 단일 트랜잭션. HTTP/승인 UI 연결 없음 |
+| AI | Parser → Executor → SQLite 통합 테스트 | 완료, 신규 12개 / 전체 33개 통과. 임시 DB만 사용 |
 
 ## 7. 아직 남은 기능
 
 | 우선순위 | 작업 | 이유 |
 |---|---|---|
-| Priority 1 | Sprint 14.8 Executor Integration Test | DB 제약·원자성·동시 실행·승인 경계를 보강 |
-| Priority 2 | 실제 GPT 평가, 승인 API/Preview 연결 검토 | 품질 평가와 stale proposal/idempotency 정책 필요 |
+| Priority 1 | Sprint 15 Real GPT Evaluation | 동일 Trip으로 Prompt v1/v2 실제 모델 품질 평가 |
+| Priority 2 | 승인 API/Preview 연결 검토 및 추가 통합 검증 | 동시성·stale proposal·idempotency 정책 필요 |
 | Priority 3 | Preparation AI, Expense AI | Schedule 실행 경계가 검증된 뒤 동일 패턴으로 확장 |
 | Priority 4 | Budget, OCR, Group/Member, Realtime | 핵심 Proposal 흐름 안정화 후 제품 범위를 확장 |
 
-추가 기술 과제는 Executor 원자성, idempotency, stale proposal 감지, 권한과 감사 이력이다.
+요청한 원자성/rollback 시나리오는 통합 검증했다. 동시 실행, idempotency, stale proposal 감지, 승인/권한과 감사 이력은 별도 과제다. 이번 테스트 완료는 모든 분기의 coverage 100%를 의미하지 않는다.
 
 ## 8. 개발 원칙
 
@@ -193,11 +198,11 @@ MockProvider 결과는 Parser/API 계약 검증용이며 Prompt 품질 근거가
 4. 동일한 Trip fixture로 5개 Prompt Test를 v1/v2 각각 실행한다.
 5. 결과를 `backend/app/prompts/tests/EVALUATION.md`에 기록한다.
 6. 실패 유형과 v1/v2 차이를 분석해 Prompt를 개선한다.
-7. Sprint 14.8 Executor Integration Test를 진행하고 평가 결론 이후 승인 API 연결을 검토한다.
+7. Sprint 15 평가 결과를 테스트에 반영하고 승인 API 연결을 검토한다.
 
 ## 10. 현재 상태
 
-현재 Sprint는 **Sprint 14.7 — Proposal Executor**이며 다음은 **Sprint 14.8 — Executor Integration Test**다. 실제 GPT 평가는 아직 미완료다.
+현재 Sprint는 **Sprint 14.8 — Executor Integration Test 완료**이며 다음은 **Sprint 15 — Real GPT Evaluation**이다. 실제 GPT 평가는 아직 미완료다.
 
 Schedule Executor와 전체 rollback은 구현했다. 실제 GPT 평가와 승인 경계 검토 후 HTTP/Preview에 연결한다. 현재 AI API와 적용 버튼은 DB 변경을 수행하지 않는다.
 

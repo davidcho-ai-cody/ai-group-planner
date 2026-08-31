@@ -100,9 +100,19 @@
 - pytest 21개 통과. 실제 SQLite에서 중간 실패 후 앞선 UPDATE/DELETE/CREATE까지 복구됨을 확인했다.
 - 다음 Sprint: 14.8 Executor Integration Test. 실제 GPT 평가 미완료 상태는 별도로 유지한다.
 
+## Sprint 14.8 — Executor Integration Test
+
+- test_ai_pipeline.py에 요청한 10개 시나리오와 Parser 실패 2개를 추가했다.
+- Mock JSON을 실제 Parser/Validator/Executor/TransactionService/ScheduleService로 처리하고 임시 SQLite 파일에서 검증한다.
+- Trip 2개와 여러 DAY의 Schedule fixture, 외래키 활성화, 별도 Session의 전체 행 비교를 사용한다.
+- SQL 실행 이벤트로 순서를 기록하고 세 번째 Operation 실패 시 앞선 UPDATE/DELETE까지 복원되는 것을 검증했다.
+- ExecutionResult의 success, committed operations, warnings, 실패 인덱스와 오류를 확인했다.
+- pytest 33개, Python compileall, git diff --check 통과. 제품 코드 변경과 OpenAI 호출은 없다.
+- 다음 Sprint: 15 Real GPT Evaluation. 동시성/승인 API/idempotency 검증은 별도 과제로 남는다.
+
 ## 현재 상태
 
-- 현재 Sprint: 14.7 Proposal Executor. 다음 작업: 14.8 Executor Integration Test
+- 현재 Sprint: 14.8 Executor Integration Test 완료. 다음 작업: Sprint 15 Real GPT Evaluation
 - Proposal 생성과 Preview: 구현 완료
 - Schedule Proposal 검증: 구현 완료. API/Preview에는 아직 연결하지 않음
 - Schedule Executor CRUD 실행: 구현. HTTP/승인 UI 연결: 미구현

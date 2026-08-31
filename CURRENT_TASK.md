@@ -1,96 +1,49 @@
 # Current Task
 
-## Sprint 14.7 — Proposal Executor
+## Sprint 14.8 — Executor Integration Test
 
-상태: Schedule Executor 및 단일 트랜잭션 실행 구현 완료. 다음 Sprint: **14.8 — Executor Integration Test**.
+상태: 완료. 다음 Sprint: **Sprint 15 — Real GPT Evaluation**.
 
-### 실행 구조
+## 검증한 파이프라인
 
-승인된 Proposal → TransactionService.atomic → ProposalValidator → Operation 순서대로 ScheduleService → 한 번의 commit.
+Mock JSON → PromptParser → Proposal → Executor 진입 Validator → TransactionService → ScheduleService → SQLite Test DB.
 
-- Executor는 Session/Model을 직접 조작하지 않고 Service만 호출한다.
-- CREATE/UPDATE/DELETE/MOVE_DAY/DUPLICATE 지원. Preparation/Expense 실행은 TODO다.
-- 부분 UPDATE는 현재 Schedule과 병합한다. CREATE는 DAY 마지막 순서이며 category 생략 시 기존 ScheduleForm과 같은 TRANSPORT다.
-- 검증 실패는 ProposalExecutionNotAllowed. 작업/commit 실패는 전체 rollback 후 success=false다.
-- ExecutionResult.executed_operations는 commit된 작업만 포함한다. 실패 시 빈 배열이다.
-- failed_operation은 1부터 시작하며 트랜잭션 시작/commit 실패는 null이다.
-- 진행 중인 트랜잭션 없는 깨끗한 Session이 필요하다. 호출자 트랜잭션은 임의로 commit/rollback하지 않는다.
-- 기존 단건 API commit 동작을 유지한다. Router/API 계약/AI 호출/Frontend/DB Schema는 변경하지 않는다.
-- 실제 승인 API와 Preview 적용 버튼은 연결하지 않았다. 호출자가 승인 여부를 보장해야 한다.
+실제 구현에서는 Executor가 TransactionService.atomic 안에서 Validator를 먼저 호출하고, 통과한 Proposal만 순서대로 실행한다. 검증 실패 시 Executor의 CRUD 단계는 실행되지 않는다.
 
-### 검증
+## 구현 내용
 
-pytest 21개 통과: 5개 Operation, 순서, 부분 UPDATE, 전체 rollback, commit 실패, 기존 단건 저장, 호출자 트랜잭션 보존을 확인했다.
+- 신규 파일: `backend/tests/test_ai_pipeline.py`
+- pytest fixture는 테스트별 임시 SQLite 파일과 Trip 2개, Schedule 4개를 생성한다.
+- 외래키 검사를 활성화하고 운영 `planner.db`는 사용하지 않는다.
+- Parser, Validator, Executor, TransactionService, Domain Service는 실제 구현을 사용한다.
+- 실패 주입은 SQL 실행 이벤트에서만 수행한다. 성공 응답이나 CRUD를 Mock으로 대체하지 않는다.
+- DB 결과는 별도 Session에서 읽어 identity map이 아닌 저장 결과를 확인한다.
 
-Python compileall 및 git diff --check 통과. 테스트의 Pydantic Config/datetime.utcnow 경고는 기존 코드에서 발생한다.
+## 시나리오
 
-아래는 이전 Sprint 기록과 미완료 GPT 평가 계획이다. 현재 구현 여부는 위 내용을 기준으로 한다.
+1. UPDATE: 제목·시간 변경과 기존 필드 보존
+2. CREATE: 대상 DAY의 MAX(sort_order)+1
+3. DELETE: 삭제 및 다른 행 보존
+4. MOVE_DAY: DAY·날짜·마지막 순서 변경, 시간 보존
+5. DUPLICATE: 복사본 제목과 원본 필드 보존
+6. 복합 Proposal: UPDATE → DELETE → CREATE → MOVE_DAY → 단일 commit
+7. 중간 SQL 실패: 전체 rollback 및 이후 Operation 미실행
+8. 잘못된 schedule_id: 검증 예외, CRUD/commit 없음
+9. 시간 충돌: Warning을 반환하면서 실행 성공
+10. 실행 순서: SQL 기록과 복사 시점의 제목으로 검증
 
-## 이전 Sprint 14.6 — Proposal Validator
+추가로 잘못된 JSON과 빈 Operation 배열의 Parser 오류를 검증한다.
 
-상태: Schedule Validator 및 Executor 차단 계층 구현 완료. 실제 GPT 평가는 별도 미완료 작업으로 유지한다.
+## 검증 결과
 
-## 이번 Sprint 결과
-
-- `ProposalValidator.validate(db, trip_id, proposal)`에서 도메인을 분기한다.
-- `validate_schedule()`은 Trip/대상 소속, Operation별 필드, DAY, 시간 순서를 검증한다.
-- JSON Schema는 기존 PromptParser 책임, 비즈니스 검증은 Validator 책임이다.
-- `ValidationResult`는 valid/errors/warnings/has_error를 제공한다.
-- 최종 일정의 시간 겹침은 Warning이며 실행 차단 오류가 아니다.
-- Executor는 내부 재검증 실패 시 `ProposalExecutionNotAllowed`, 성공 시 기존 미구현 예외를 발생시킨다.
-- AI API/Provider/Frontend/DB Schema 변경 및 CRUD 실행은 없다.
-
-아래 Real GPT Evaluation 계획은 다음 작업으로 이관하며, 이번 Sprint에서 수행한 것으로 간주하지 않는다.
-
-## 남은 목표 — Real GPT Evaluation
-
-`schedule_v1.md`와 `schedule_v2.md`를 동일한 Trip fixture 및 `gpt-5.5` 조건에서 실행해 Proposal 품질을 비교한다. Executor 연결보다 Prompt 품질 검증을 먼저 완료한다.
-
-## 현재 기준선
-
-- Schedule Proposal API와 개발용 Playground가 구현되어 있다.
-- Playground에서 v1/v2 선택, Mock/OpenAI 선택, Prompt·Raw JSON·Parsed Proposal 확인이 가능하다.
-- 5개 Prompt 테스트 케이스와 평가 기록용 `EVALUATION.md`가 준비되어 있다.
-- 로컬 확인 당시 `OPENAI_API_KEY`와 OpenAI Python SDK가 없어 실제 GPT 평가는 실행하지 못했다.
-- `ProposalExecutor`는 진입 검증만 수행하며 검증 실패는 실행 차단 예외, 성공은 CRUD 미구현 예외를 발생시킨다.
-
-## 작업 순서
-
-1. `backend/.env`에 `OPENAI_API_KEY`와 `OPENAI_MODEL=gpt-5.5`를 설정한다.
-2. `backend/requirements-openai.txt`의 선택 의존성을 설치한다.
-3. 평가 전용 Trip fixture에 식별 가능한 Schedule 데이터를 준비한다.
-4. `/playground`에서 5개 케이스를 v1과 v2로 각각 실행한다.
-5. 생성 성공, Operation 수, Summary 품질, 잘못된 CREATE/DELETE, Schema 준수 여부를 기록한다.
-6. 결과를 `backend/app/prompts/tests/EVALUATION.md`에 작성한다.
-7. 근거가 확인된 규칙만 다음 Prompt 버전에 반영한다.
-
-## 필수 테스트 케이스
-
-1. 둘째 날 점심을 오후 1시로 변경
-2. 포켓몬센터를 점심 앞으로 이동
-3. 돈키호테 일정 삭제
-4. 셋째 날 저녁에 이치란 라멘 추가
-5. 둘째 날을 여유롭게 변경
-
-## 다음 GPT 평가의 완료 조건
-
-- 5개 케이스 × 2개 Prompt 버전의 실제 GPT 결과가 기록되어 있다.
-- 각 결과에 평가 항목과 실패 원인이 남아 있다.
-- v1/v2 비교 결론과 다음 Prompt 개선안이 근거와 함께 정리되어 있다.
-- Frontend lint/build와 Backend compile 검증이 통과한다.
-
-## 이번 Sprint에서 하지 않는 것
-
-- Proposal 실행 및 DB 저장
-- Executor API 연결
-- Preparation/Expense AI
-- Streaming 및 Function Calling
-
-실제 GPT 평가가 끝나기 전에는 Executor의 CRUD 실행을 연결하지 않는다.
-
-## Sprint 14.6 검증 결과
-
-- unittest 10개 통과 (금지 필드, ID/Trip, 날짜/시간, Warning, 원본 보존, 실행 차단 포함)
+- 신규 12개 및 기존 테스트 포함 pytest **33 passed**
 - Python compileall 통과
 - git diff --check 통과
-- 기존 가상환경 런처의 Python 경로가 유효하지 않아 번들 Python 3.12와 기존 site-packages로 실행했다. 환경 파일은 수정하지 않았다.
+- 기존 Pydantic Config 및 datetime.utcnow deprecation 경고는 남아 있다.
+- 이전과 동일하게 번들 Python 3.12 + 기존 site-packages + 임시 설치 pytest로 검증했다.
+
+## 영향 범위와 남은 작업
+
+테스트와 문서만 변경했다. 제품 코드, API, Frontend, DB Schema 변경 및 OpenAI 호출은 없다.
+
+이는 요청 시나리오의 통합 검증이지 모든 분기의 coverage 100%를 의미하지 않는다. HTTP 승인 흐름, 동시성, stale proposal, idempotency는 별도 검토 대상이다. 실제 GPT 평가는 아직 수행하지 않았으며 Sprint 15에서 진행한다.
